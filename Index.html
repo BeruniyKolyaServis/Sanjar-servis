@@ -2,7 +2,8 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <title>Kolya Servis - Zayavka</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KS Servis - Zayavka va Sklad</title>
     <style>
         * {
             box-sizing: border-box;
@@ -18,14 +19,45 @@
         }
 
         .container {
-            max-width: 500px;
+            max-width: 900px;
             margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #e2e8f0;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .panel {
+            display: none;
             background: white;
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
+        .panel.active {
+            display: block;
+        }
+
+        /* Zayavka form stili */
         .form-group {
             margin-bottom: 15px;
         }
@@ -33,10 +65,10 @@
         .form-group label {
             display: block;
             margin-bottom: 5px;
-            font-weight: 600;
+            font-weight: 500;
         }
 
-        .form-group input, .form-group textarea {
+        .form-group input, .form-group textarea, .form-group select {
             width: 100%;
             padding: 10px;
             border: 1px solid #cbd5e1;
@@ -44,9 +76,10 @@
             font-size: 14px;
         }
 
+        /* Rasm inputi va kodi */
         .image-upload-box {
             border: 2px dashed #cbd5e1;
-            padding: 15px;
+            padding: 20px;
             text-align: center;
             border-radius: 8px;
             background: #f8fafc;
@@ -63,71 +96,86 @@
             cursor: pointer;
             font-weight: bold;
             width: 100%;
-            font-size: 15px;
         }
 
         .btn:hover {
             background: #1d4ed8;
         }
 
+        /* 80mm Chek/Kafolat stili kattalashtirilgan rasm bilan */
         .print-area {
             margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #e2e8f0;
+            padding: 0 10px;
         }
 
         .cheque-box {
             background: #fff;
-            border: 1px dashed #94a3b8;
+            border: 1px solid #000;
             padding: 20px;
-            border-radius: 6px;
+            width: 100%;
+            max-width: 400px; /* Standart 80mm yoki qulay format */
+            margin: 0 auto;
         }
 
         .cheque-header {
             text-align: center;
-            border-bottom: 2px dashed #333;
-            padding-bottom: 15px;
-            margin-bottom: 15px;
+            border-bottom: 2px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
         }
 
         .cheque-header h2 {
-            font-size: 22px;
-            letter-spacing: 1px;
-            color: #1e293b;
+            font-size: 18px;
+            text-transform: uppercase;
         }
 
         .cheque-field {
-            margin-bottom: 10px;
-            font-size: 14px;
-            line-height: 1.5;
+            margin-bottom: 8px;
+            font-size: 13px;
         }
 
         .cheque-field strong {
             display: inline-block;
             width: 90px;
-            color: #475569;
         }
 
+        /* ASOSIY QISM: Rasmning buzilmasdan va qiyalangan holda chiqishi */
         .cheque-image-container {
             width: 100%;
-            margin-top: 25px;
-            padding: 25px 5px;
-            border-top: 1px solid #e2e8f0;
+            margin-top: 15px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
             text-align: center;
-            overflow: hidden;
         }
 
         .cheque-image-container img {
-            width: 100% !important;
-            height: auto !important;
+            width: 100% !important; /* Tasvir konteynerga to'liq joylashadi */
+            max-width: 100%;     /* Undan oshib ketmaydi */
+            height: auto !important; /* Proporsiyani saqlaydi */
             display: block;
             margin: 0 auto;
             border-radius: 4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            /* Rasm qiyalik va kattalashib chiqishi uchun uslub */
+            object-fit: contain;
+
+            /* Rasmni qiyalash va kattalashtirish */
             transform: rotate(-3deg) scale(1.15);
+            transition: transform 0.3s ease;
         }
 
+        /* Sklad stili */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* Print uchun sozlamalar */
         @media print {
             body * {
                 visibility: hidden;
@@ -144,7 +192,13 @@
             }
             .cheque-box {
                 border: none;
+                width: 100% !important;
+                max-width: 100% !important;
                 box-shadow: none !important;
+            }
+            .cheque-image-container img {
+                width: 100% !important;
+                max-width: 100% !important;
             }
         }
     </style>
@@ -152,59 +206,119 @@
 <body>
 
 <div class="container">
-    <h3>Zayavka Ma'lumotlari</h3>
-    <br>
-    <div class="form-group">
-        <label>ID Raqam:</label>
-        <input type="text" id="inputId" placeholder="Masalan: 2026-12-23-6349">
-    </div>
-    <div class="form-group">
-        <label>Mijoz F.I.O:</label>
-        <input type="text" id="inputName" placeholder="To‘liq ism sharifi">
-    </div>
-    <div class="form-group">
-        <label>Telefon raqam:</label>
-        <input type="text" id="inputPhone" placeholder="+998 ** *** ** **">
-    </div>
-    <div class="form-group">
-        <label>Jihoz / Model:</label>
-        <input type="text" id="inputDevice" placeholder="Masalan: Muzlatgich ELITE 205">
-    </div>
-    <div class="form-group">
-        <label>Nosozlik:</label>
-        <textarea id="inputIssue" rows="2" placeholder="Nosozlik ta'rifi"></textarea>
+    <!-- Tablar -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('zayavka')">Zayavka ID & Garantiya</button>
+        <button class="tab-btn" onclick="switchTab('sklad')">Sklad (Zapchast)</button>
     </div>
 
-    <div class="image-upload-box" onclick="document.getElementById('imageInput').click()">
-        <strong>+ Foto yuklash</strong>
-        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">Rasm qiyalik va kattalashgan holda chiqadi</p>
-        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
-    </div>
+    <!-- 1-Panel: Zayavka -->
+    <div id="zayavka-panel" class="panel active">
+        <h3>Yangi Zayavka Yaratish</h3>
+        <br>
+        <div class="form-group">
+            <label>ID Raqam:</label>
+            <input type="text" id="inputId" placeholder="Masalan: 20261223-1">
+        </div>
+        <div class="form-group">
+            <label>Mijoz F.I.O:</label>
+            <input type="text" id="inputName" placeholder="To‘liq ism sharifi">
+        </div>
+        <div class="form-group">
+            <label>Telefon raqam:</label>
+            <input type="text" id="inputPhone" placeholder="+998 ** *** ** **">
+        </div>
+        <div class="form-group">
+            <label>Jihoz / Model:</label>
+            <input type="text" id="inputDevice" placeholder="Masalan: Muzlatgich ELITE 205">
+        </div>
+        <div class="form-group">
+            <label>Nosozlik:</label>
+            <textarea id="inputIssue" rows="2" placeholder="Nosozlik ta'rifi"></textarea>
+        </div>
 
-    <button class="btn" onclick="generateCheque()">Chekni Yangilash</button>
+        <!-- Rasm yuklash joyi -->
+        <label>Jihoz rasmi (Kattaroq ko‘rinishi uchun):</label>
+        <div class="image-upload-box" onclick="document.getElementById('imageInput').click()">
+            <p>Rasm yuklash yoki bosish uchun shu yerga bosing</p>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
+        </div>
 
-    <div class="print-area">
-        <div class="cheque-box">
-            <div class="cheque-header">
-                <h2>KOLYA SERVIS</h2>
-                <p>Kafolat Taloni va Buyurtma</p>
-            </div>
-            <div class="cheque-field"><strong>ID:</strong> <span id="outId">-</span></div>
-            <div class="cheque-field"><strong>Mijoz:</strong> <span id="outName">-</span></div>
-            <div class="cheque-field"><strong>Telefon:</strong> <span id="outPhone">-</span></div>
-            <div class="cheque-field"><strong>Jihoz:</strong> <span id="outDevice">-</span></div>
-            <div class="cheque-field"><strong>Nosozlik:</strong> <span id="outIssue">-</span></div>
-            
-            <div class="cheque-image-container" id="imageContainer" style="display: none;">
-                <img id="outputImage" src="" alt="Jihoz rasmi">
+        <button class="btn" onclick="generateCheque()">Chekni va Rasmga Tushirishni Tayyorlash</button>
+
+        <!-- Chiqarib beriladigan Chek (Preview) -->
+        <div class="print-area" id="printArea">
+            <div class="cheque-box">
+                <div class="cheque-header">
+                    <h2>KOLYA SERVIS</h2>
+                    <p>Kafolat Taloni va Buyurtma</p>
+                </div>
+                <div class="cheque-field"><strong>Zayavka ID:</strong> <span id="outId">-</span></div>
+                <div class="cheque-field"><strong>Mijoz:</strong> <span id="outName">-</span></div>
+                <div class="cheque-field"><strong>Telefon:</strong> <span id="outPhone">-</span></div>
+                <div class="cheque-field"><strong>Jihoz:</strong> <span id="outDevice">-</span></div>
+                <div class="cheque-field"><strong>Nosozlik:</strong> <span id="outIssue">-</span></div>
+                
+                <!-- Rasmlar konteyneri -->
+                <div class="cheque-image-container" id="imageContainer" style="display: none;">
+                    <p style="font-size: 10px; color: #666; margin-bottom: 5px;">Holati:</p>
+                    <img id="outputImage" src="" alt="Jihoz rasmi">
+                </div>
             </div>
         </div>
+        <br>
+        <button class="btn" style="background:#059669;" onclick="window.print()">Print/Chiqarish</button>
     </div>
-    <br>
-    <button class="btn" style="background:#059669; margin-top: 10px;" onclick="window.print()">Chiqarish (Print)</button>
+
+    <!-- 2-Panel: Sklad -->
+    <div id="sklad-panel" class="panel">
+        <h3>Sklad (Ehtiyot qismlar)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nomi</th>
+                    <th>Modeli</th>
+                    <th>Soni</th>
+                    <th>Narxi</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+            <tbody id="sklad-body">
+                <tr>
+                    <td>Kompressor</td>
+                    <td>Universal</td>
+                    <td>5 dona</td>
+                    <td>450 000 so‘m</td>
+                    <td><button onclick="printRow(this)">Chek chiqarish</button></td>
+                </tr>
+                <tr>
+                    <td>Termoregulyator</td>
+                    <td>Muzlatgich turli</td>
+                    <td>12 dona</td>
+                    <td>35 000 so‘m</td>
+                    <td><button onclick="printRow(this)">Chek chiqarish</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <script>
+    // Tablar o'tish logikasi
+    function switchTab(tabName) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+        if(tabName === 'zayavka') {
+            document.getElementById('zayavka-panel').classList.add('active');
+            event.currentTarget.classList.add('active');
+        } else {
+            document.getElementById('sklad-panel').classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+    }
+
+    // Rasmni oldindan ko'rish va chekka yuklash
     function previewImage(event) {
         const reader = new FileReader();
         reader.onload = function(){
@@ -215,12 +329,24 @@
         reader.readAsDataURL(event.target.files[0]);
     }
 
+    // Ma'lumotlarni chekka to'ldirish
     function generateCheque() {
         document.getElementById('outId').innerText = document.getElementById('inputId').value || '-';
         document.getElementById('outName').innerText = document.getElementById('inputName').value || '-';
         document.getElementById('outPhone').innerText = document.getElementById('inputPhone').value || '-';
         document.getElementById('outDevice').innerText = document.getElementById('inputDevice').value || '-';
         document.getElementById('outIssue').innerText = document.getElementById('inputIssue').value || '-';
+    }
+
+    // Sklad satrini chek kabi chiqarish
+    function printRow(btn) {
+        const row = btn.parentElement.parentElement;
+        const name = row.children[0].innerText;
+        const model = row.children[1].innerText;
+        const price = row.children[3].innerText;
+
+        alert(`Sklad cheki tayyorlandi:\nNomi: ${name}\nModeli: ${model}\nNarxi: ${price}`);
+        // Bu joyga bemalol print funksiyasini ulashingiz mumkin
     }
 </script>
 
