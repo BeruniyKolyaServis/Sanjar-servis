@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Beruniy Kolya Servis — Printer va Sklad</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style id="dynamic-page-style">
+  @page { size: 84mm auto; margin: 0; }
+</style>
 <style>
   :root {
     --primary: #1565c0;
@@ -96,6 +99,7 @@
   .size-btn {
     flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 9px;
     background: #f1f5f9; font-weight: 700; cursor: pointer; text-align: center;
+    font-size: 13px;
   }
   .size-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
@@ -106,14 +110,108 @@
   }
   .preview-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
 
-  /* THERMAL RECEIPT STYLES (KS | ID & KS | GARANTIYA TALONI) */
+  /* THERMAL RECEIPT STYLES (KS | ID — YOZUVSIZ SHABLON) */
   .receipt-paper {
-    background: #fff; color: #000; border: 2px solid #000; border-radius: 10px;
-    width: 100%; max-width: 300px; padding: 10px 12px; font-family: Arial, sans-serif;
+    background: #fff; color: #000; border: 3px solid #000; border-radius: 14px;
+    width: 100%; max-width: 318px; padding: 10px 12px; font-family: Arial, sans-serif;
   }
-  .receipt-paper.size-58 { max-width: 220px; padding: 6px 8px; font-size: 11px; }
-  .receipt-paper.size-A4 { max-width: 520px; padding: 18px 22px; font-size: 15px; }
+  .receipt-paper.size-84 { max-width: 318px; }
+  .receipt-paper.size-80 { max-width: 302px; }
+  .receipt-paper.size-58 { max-width: 220px; padding: 6px 8px; }
+  .receipt-paper.size-A4 { max-width: 520px; padding: 18px 22px; }
 
+  /* KS | ID Header (rasmdagidek) */
+  .ks-header {
+    display: flex;
+    align-items: center;
+    border-bottom: 3px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .ks-logo {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -2.5px;
+    line-height: 1;
+    border-right: 3px solid #000;
+    padding-right: 8px;
+  }
+  .ks-id-area {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 900;
+    padding-right: 4px;
+  }
+  .ks-id-line {
+    flex: 1;
+    border-bottom: 2px dotted #000;
+    min-height: 18px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .ks-badge-right {
+    border-left: 3px solid #000;
+    padding-left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .size-58 .ks-logo { font-size: 24px; }
+  .size-58 .ks-id-area { font-size: 15px; }
+  .size-58 .ks-badge-right svg { width: 22px; height: 22px; }
+
+  /* Yozuvsiz ikonka + chiziq qatorlari */
+  .ks-row {
+    display: flex;
+    align-items: flex-end;
+    padding: 5px 0;
+    gap: 8px;
+  }
+  .ks-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ks-icon svg {
+    width: 21px;
+    height: 21px;
+    fill: #000;
+  }
+  .size-58 .ks-icon { width: 18px; height: 18px; }
+  .size-58 .ks-icon svg { width: 16px; height: 16px; }
+  .ks-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 24px;
+  }
+  .ks-val-dotted {
+    border-bottom: 1.5px dotted #000;
+    min-height: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    padding-left: 3px;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+  .ks-val-solid {
+    border-bottom: 1.5px solid #000;
+    height: 7px;
+  }
+  .ks-row.last-row .ks-val-solid { display: none; }
+  .ks-row.last-row .ks-val-dotted { padding-bottom: 3px; }
+
+  /* Kafolat taloni */
   .r-header {
     display: flex; align-items: center; border-bottom: 2px solid #000;
     padding-bottom: 6px; margin-bottom: 6px; gap: 8px;
@@ -137,7 +235,7 @@
   .r-footer-lines .r-line { display: flex; font-size: 12px; font-weight: 800; margin-bottom: 4px; gap: 4px; }
   .r-footer-lines .r-line span { flex: 1; border-bottom: 1px dotted #000; }
 
-  /* SKLAD LABEL STYLE (O'rtadagi chek: 231226-01) */
+  /* SKLAD LABEL STYLE */
   .sklad-label {
     background: #fff; color: #000; width: 100%; max-width: 280px;
     padding: 10px; border: 1px dashed #94a3b8; border-radius: 6px;
@@ -187,13 +285,22 @@
 
   /* PRINT STYLES */
   @media print {
-    body { background: #fff; padding: 0; margin: 0; }
+    html, body { background: #fff; padding: 0; margin: 0; width: 100%; }
     .topbar, .bottom-nav, .no-print { display: none !important; }
-    .container { margin: 0; padding: 0; max-width: 100%; }
-    .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-    .preview-wrapper { background: #fff; padding: 0; }
+    .container { margin: 0; padding: 0; max-width: 100%; width: 100%; }
+    .card { border: none; box-shadow: none; padding: 0; margin: 0; background: #fff; }
+    .preview-wrapper { background: #fff; padding: 0; margin: 0; display: block; }
     .preview-label { display: none; }
-    .receipt-paper, .sklad-label { border-color: #000; max-width: 100%; }
+    .receipt-paper, .sklad-label {
+      border-color: #000;
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+    .receipt-paper.size-84, .sklad-label.size-84 { width: 84mm !important; }
+    .receipt-paper.size-80, .sklad-label.size-80 { width: 80mm !important; }
+    .receipt-paper.size-58, .sklad-label.size-58 { width: 58mm !important; }
+    .receipt-paper.size-A4, .sklad-label.size-A4 { width: 190mm !important; margin: 10mm auto !important; }
   }
 </style>
 </head>
@@ -201,7 +308,7 @@
 
 <div class="topbar no-print">
   <span>Admin Panel — Printer & Sklad</span>
-  <span style="font-size:12px; opacity:0.9;">80mm / 58mm / A4</span>
+  <span style="font-size:12px; opacity:0.9;">84mm / 80mm / 58mm / A4</span>
 </div>
 
 <div class="container">
@@ -211,78 +318,78 @@
     <div class="card">
       <div class="card-header no-print">
         <div class="card-title">🖨 1. Chek Printeri (Admin)</div>
-        <span class="badge">Buyurtma cheki • Kafolat talon</span>
+        <span class="badge">KS Blank • Kafolat talon</span>
       </div>
 
       <div class="grid-2">
-        <!-- Chap tomon: Forma -->
+        <!-- Chap tomon: Forma (ixtiyoriy to'ldirish uchun) -->
         <div class="no-print">
           <div class="btn-group">
-            <button class="btn btn-outline active" id="tab-buyurtma" onclick="setTemplate('buyurtma')">1. BUYURTMA CHEKI (ID)</button>
+            <button class="btn btn-outline active" id="tab-buyurtma" onclick="setTemplate('buyurtma')">1. KS BLANK (ID)</button>
             <button class="btn btn-outline" id="tab-kafolat" onclick="setTemplate('kafolat')">2. KAFOLAT TALON</button>
           </div>
 
           <div class="form-row">
             <div class="field">
-              <label id="lbl-top-id">ID</label>
-              <input type="text" id="p_id" value="109" oninput="renderReceipt()">
+              <label>ID</label>
+              <input type="text" id="p_id" placeholder="(bo'sh qoldirish mumkin)" oninput="renderReceipt()">
             </div>
             <div class="field">
-              <label>Sana</label>
-              <input type="text" id="p_sana" oninput="renderReceipt()">
+              <label>📅</label>
+              <input type="text" id="p_sana" placeholder="Sana (ixtiyoriy)" oninput="renderReceipt()">
             </div>
           </div>
 
           <div class="form-row">
             <div class="field" id="wrap-brend">
-              <label>Brend</label>
-              <input type="text" id="p_brend" placeholder="Samsung / Artel..." oninput="renderReceipt()">
+              <label>🏷</label>
+              <input type="text" id="p_brend" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
             <div class="field" id="wrap-narx" style="display:none;">
               <label>Narx</label>
               <input type="text" id="p_narx" placeholder="250 000 so'm" oninput="renderReceipt()">
             </div>
             <div class="field">
-              <label>Model</label>
-              <input type="text" id="p_model" placeholder="Model nomi..." oninput="renderReceipt()">
+              <label id="lbl-model">⚙</label>
+              <input type="text" id="p_model" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
           </div>
 
           <div class="field" style="margin-bottom:10px;">
-            <label>F.I.O</label>
-            <input type="text" id="p_fio" placeholder="Mijoz ismi..." oninput="renderReceipt()">
+            <label>👤</label>
+            <input type="text" id="p_fio" placeholder="ixtiyoriy..." oninput="renderReceipt()">
           </div>
 
           <div class="form-row">
             <div class="field">
-              <label>Tel</label>
-              <input type="text" id="p_tel1" placeholder="+998..." oninput="renderReceipt()">
+              <label>📞 (1)</label>
+              <input type="text" id="p_tel1" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
             <div class="field">
-              <label>Tel 2</label>
-              <input type="text" id="p_tel2" placeholder="2-raqam..." oninput="renderReceipt()">
+              <label>📞 (2)</label>
+              <input type="text" id="p_tel2" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
           </div>
 
           <div class="field" style="margin-bottom:10px;">
-            <label>Adres</label>
-            <input type="text" id="p_adres" placeholder="Manzil..." oninput="renderReceipt()">
+            <label>📍</label>
+            <input type="text" id="p_adres" placeholder="ixtiyoriy..." oninput="renderReceipt()">
           </div>
 
           <div class="field" style="margin-bottom:10px;">
-            <label>Muammo</label>
-            <textarea id="p_muammo" rows="2" placeholder="Nosozlik tavsifi..." oninput="renderReceipt()"></textarea>
+            <label>⚠</label>
+            <input type="text" id="p_muammo" placeholder="ixtiyoriy..." oninput="renderReceipt()">
           </div>
 
-          <!-- Buyurtma cheki uchun qo'shimcha -->
+          <!-- KS Blank uchun qo'shimcha -->
           <div class="form-row" id="wrap-buyurtma-extra">
             <div class="field">
-              <label>Bot ID</label>
-              <input type="text" id="p_botid" placeholder="Bot ID..." oninput="renderReceipt()">
+              <label>🔧</label>
+              <input type="text" id="p_ishlar" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
             <div class="field">
-              <label>Zayavka ID</label>
-              <input type="text" id="p_zayavkaid" placeholder="Zayavka ID..." oninput="renderReceipt()">
+              <label>♻</label>
+              <input type="text" id="p_holat" placeholder="ixtiyoriy..." oninput="renderReceipt()">
             </div>
           </div>
 
@@ -298,23 +405,26 @@
             </div>
           </div>
 
-          <div class="form-row" style="align-items:center;">
-            <select id="p_size" onchange="renderReceipt()">
-              <option value="80">80 mm</option>
-              <option value="58">58 mm</option>
-              <option value="A4">A4</option>
-            </select>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-primary" onclick="window.print()">🖨 Chekni chop etish</button>
-              <button class="btn btn-outline btn-sm" onclick="clearPrinter()">Tozalash</button>
+          <div class="field" style="margin-bottom:10px;">
+            <label>PRINTER QOG‘OZ O‘LCHAMI (AVTO @page)</label>
+            <div class="size-btns" id="p-size-btns">
+              <button class="size-btn active" onclick="setPrinterSize('84', this)">84 mm</button>
+              <button class="size-btn" onclick="setPrinterSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setPrinterSize('58', this)">58 mm</button>
+              <button class="size-btn" onclick="setPrinterSize('A4', this)">A4</button>
             </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="printWithSize(currentPrinterSize)">🖨 Chekni chop etish</button>
+            <button class="btn btn-outline btn-sm" onclick="clearPrinter()">Tozalash</button>
           </div>
         </div>
 
         <!-- O'ng tomon: Jonli ko'rinish -->
         <div class="preview-wrapper">
-          <div class="preview-label no-print">CHEK KO‘RINISHI (JONLI)</div>
-          <div id="receipt-preview" class="receipt-paper"></div>
+          <div class="preview-label no-print">CHEK KO‘RINISHI (JONLI — <span id="lbl-size-info">84 mm</span>)</div>
+          <div id="receipt-preview" class="receipt-paper size-84"></div>
         </div>
       </div>
     </div>
@@ -325,7 +435,7 @@
     <div class="card">
       <div class="card-header no-print">
         <div class="card-title">🏷 2. Sklad Printer (Etiketka va QR)</div>
-        <span class="badge">80mm • 58mm • A4</span>
+        <span class="badge">84mm • 80mm • 58mm • A4</span>
       </div>
 
       <div class="grid-2">
@@ -348,22 +458,23 @@
 
           <div class="field" style="margin-bottom:10px;">
             <label>PRINTER QOG'OZ O'LCHAMI</label>
-            <div class="size-btns">
-              <button class="size-btn active" onclick="setSkladSize(80, this)">80 mm</button>
-              <button class="size-btn" onclick="setSkladSize(58, this)">58 mm</button>
+            <div class="size-btns" id="s-size-btns">
+              <button class="size-btn active" onclick="setSkladSize('84', this)">84 mm</button>
+              <button class="size-btn" onclick="setSkladSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setSkladSize('58', this)">58 mm</button>
               <button class="size-btn" onclick="setSkladSize('A4', this)">A4</button>
             </div>
           </div>
 
           <div class="btn-group">
             <button class="btn btn-primary" onclick="addSkladItem()">✓ Skladga qo‘shish</button>
-            <button class="btn btn-outline" onclick="window.print()">🖨 Printer</button>
+            <button class="btn btn-outline" onclick="printWithSize(currentSkladSize)">🖨 Printer</button>
           </div>
         </div>
 
         <div class="preview-wrapper">
           <div class="preview-label no-print">ETIKETKA KO‘RINISHI (AVTOMATIK)</div>
-          <div class="sklad-label" id="sklad-label-preview">
+          <div class="sklad-label size-84" id="sklad-label-preview">
             <div class="sklad-id-box" id="sl-id">231226-01</div>
             <div class="sklad-body">
               <div class="sklad-qr-box"><div id="sklad-qr"></div></div>
@@ -411,8 +522,25 @@
 
 <script>
   let currentTemplate = 'buyurtma';
+  let currentPrinterSize = '84';
+  let currentSkladSize = '84';
   let qrInstance = null;
   let skladItems = JSON.parse(localStorage.getItem('ks_sklad_items') || '[]');
+
+  // @page o'lchamini avtomatik yangilash (Google Chrome sozlamasiga kirmaslik uchun)
+  function applyPageSize(size) {
+    const styleEl = document.getElementById('dynamic-page-style');
+    if (size === 'A4') {
+      styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    } else {
+      styleEl.textContent = `@page { size: ${size}mm auto; margin: 0; }`;
+    }
+  }
+
+  function printWithSize(size) {
+    applyPageSize(size);
+    window.print();
+  }
 
   // Bugungi sana (DD.MM.YYYY)
   function getToday() {
@@ -439,7 +567,8 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (id === 'sec-sklad-data') renderSkladList();
-    if (id === 'sec-sklad-printer') renderSkladLabel();
+    if (id === 'sec-sklad-printer') { applyPageSize(currentSkladSize); renderSkladLabel(); }
+    if (id === 'sec-printer') { applyPageSize(currentPrinterSize); renderReceipt(); }
   }
 
   // 1-BO'LIM: Shablonni almashtirish
@@ -453,8 +582,42 @@
     document.getElementById('wrap-buyurtma-extra').style.display = isBuyurtma ? 'grid' : 'none';
     document.getElementById('wrap-narx').style.display = isBuyurtma ? 'none' : 'block';
     document.getElementById('wrap-kafolat-extra').style.display = isBuyurtma ? 'none' : 'grid';
-    document.getElementById('lbl-top-id').textContent = isBuyurtma ? 'ID' : 'Zayavka ID (ixtiyoriy)';
     renderReceipt();
+  }
+
+  function setPrinterSize(size, btn) {
+    currentPrinterSize = size;
+    document.querySelectorAll('#p-size-btns .size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('lbl-size-info').textContent = size === 'A4' ? 'A4' : size + ' mm';
+    applyPageSize(size);
+    renderReceipt();
+  }
+
+  // Yozuvsiz SVG ikonkalari (tashlangan rasmga 100% mos)
+  const ICONS = {
+    cal: `<svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h3v3H7v-3zm4 0h3v3h-3v-3zm4 0h2v3h-2v-3zm-8 4h3v3H7v-3zm4 0h3v3h-3v-3zm4 0h2v3h-2v-3z"/></svg>`,
+    tag: `<svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 00.12-.61l-1.92-3.32a.5.5 0 00-.59-.22l-2.39.96a7.028 7.028 0 00-1.62-.94l-.36-2.54a.49.49 0 00-.48-.41h-3.84a.49.49 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 00-.59.22L2.74 8.87a.5.5 0 00.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.49.37 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 00-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>`,
+    user: `<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`,
+    phone: `<svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>`,
+    pin: `<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>`,
+    warn: `<svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>`,
+    wrench: `<svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>`,
+    recycle: `<svg viewBox="0 0 24 24"><path d="M12 2L8 9h3v3h2V9h3L12 2zm-7.5 9.5l-2.25 3.9 2.25 3.9h4.5v-2h-3.35l-1.1-1.9 1.1-1.9h1.35v-2H4.5zm15 0h-3v2h1.35l1.1 1.9-1.1 1.9H15v2h4.5l2.25-3.9-2.25-3.9z"/></svg>`,
+    knot: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2a5 5 0 014.33 2.5L12 12"/><path d="M20.66 7A5 5 0 0118.5 13.5L12 12"/><path d="M20.66 17A5 5 0 0114.33 19.5L12 12"/><path d="M12 22a5 5 0 01-4.33-2.5L12 12"/><path d="M3.34 17A5 5 0 015.5 10.5L12 12"/><path d="M3.34 7A5 5 0 019.67 4.5L12 12"/></svg>`
+  };
+
+  function ksRow(iconSvg, val, isLast = false) {
+    return `
+      <div class="ks-row ${isLast ? 'last-row' : ''}">
+        <div class="ks-icon">${iconSvg}</div>
+        <div class="ks-lines">
+          <div class="ks-val-dotted">${val}</div>
+          <div class="ks-val-solid"></div>
+        </div>
+      </div>
+    `;
   }
 
   function renderReceipt() {
@@ -468,38 +631,38 @@
     const tel2 = document.getElementById('p_tel2').value;
     const adres = document.getElementById('p_adres').value;
     const muammo = document.getElementById('p_muammo').value;
-    const botid = document.getElementById('p_botid').value;
-    const zayavkaid = document.getElementById('p_zayavkaid').value;
+    const ishlar = document.getElementById('p_ishlar').value;
+    const holat = document.getElementById('p_holat').value;
     const muddat = document.getElementById('p_muddat').value;
     const muhri = document.getElementById('p_muhri').value;
-    const size = document.getElementById('p_size').value;
 
     const preview = document.getElementById('receipt-preview');
-    preview.className = 'receipt-paper size-' + size;
+    preview.className = 'receipt-paper size-' + currentPrinterSize;
 
     if (currentTemplate === 'buyurtma') {
-      // KS | ID shabloni (Buyurtma cheki)
+      // Tashlangan rasm: KS | ID: ........... | [belgi] + 10 ta ikonka, hech qanday yozuvsiz
       preview.innerHTML = `
-        <div class="r-header">
-          <div class="r-ks">KS</div>
-          <div class="r-title" style="display:flex; gap:4px; align-items:center;">
+        <div class="ks-header">
+          <div class="ks-logo">KS</div>
+          <div class="ks-id-area">
             <span>ID:</span>
-            <span style="flex:1; border-bottom:1px dotted #000; font-size:15px;">${id}</span>
+            <span class="ks-id-line">${id}</span>
           </div>
+          <div class="ks-badge-right">${ICONS.knot}</div>
         </div>
-        <div class="r-row"><span class="r-icon">📅</span><span class="r-key">SANA:</span><span class="r-val">${sana}</span></div>
-        <div class="r-row"><span class="r-icon">🏷</span><span class="r-key">BREND:</span><span class="r-val">${brend}</span></div>
-        <div class="r-row"><span class="r-icon">⚙</span><span class="r-key">MODEL:</span><span class="r-val">${model}</span></div>
-        <div class="r-row"><span class="r-icon">👤</span><span class="r-key">F.I.O:</span><span class="r-val">${fio}</span></div>
-        <div class="r-row"><span class="r-icon">📞</span><span class="r-key">TEL:</span><span class="r-val">${tel1}</span></div>
-        <div class="r-row"><span class="r-icon">📞</span><span class="r-key">TEL:</span><span class="r-val">${tel2}</span></div>
-        <div class="r-row"><span class="r-icon">📍</span><span class="r-key">ADRES:</span><span class="r-val">${adres}</span></div>
-        <div class="r-row"><span class="r-icon">⚠</span><span class="r-key">MUAMMO:</span><span class="r-val">${muammo}</span></div>
-        <div class="r-row"><span class="r-icon">🔧</span><span class="r-key">BOT ID:</span><span class="r-val">${botid}</span></div>
-        <div class="r-row"><span class="r-icon">♻</span><span class="r-key">ZAYAVKA ID:</span><span class="r-val">${zayavkaid}</span></div>
+        ${ksRow(ICONS.cal, sana)}
+        ${ksRow(ICONS.tag, brend)}
+        ${ksRow(ICONS.gear, model)}
+        ${ksRow(ICONS.user, fio)}
+        ${ksRow(ICONS.phone, tel1)}
+        ${ksRow(ICONS.phone, tel2)}
+        ${ksRow(ICONS.pin, adres)}
+        ${ksRow(ICONS.warn, muammo)}
+        ${ksRow(ICONS.wrench, ishlar)}
+        ${ksRow(ICONS.recycle, holat, true)}
       `;
     } else {
-      // KS | GARANTIYA TALONI shabloni
+      // KS | GARANTIYA TALONI
       preview.innerHTML = `
         <div class="r-header">
           <div class="r-ks">KS</div>
@@ -525,7 +688,7 @@
   }
 
   function clearPrinter() {
-    ['p_id','p_brend','p_narx','p_model','p_fio','p_tel1','p_tel2','p_adres','p_muammo','p_botid','p_zayavkaid','p_muddat','p_muhri'].forEach(id => {
+    ['p_id','p_sana','p_brend','p_narx','p_model','p_fio','p_tel1','p_tel2','p_adres','p_muammo','p_ishlar','p_holat','p_muddat','p_muhri'].forEach(id => {
       document.getElementById(id).value = '';
     });
     renderReceipt();
@@ -533,10 +696,13 @@
 
   // 2-BO'LIM: Sklad etiketka
   function setSkladSize(size, btn) {
-    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    currentSkladSize = size;
+    document.querySelectorAll('#s-size-btns .size-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const el = document.getElementById('sklad-label-preview');
-    el.style.maxWidth = size === 58 ? '210px' : (size === 'A4' ? '420px' : '280px');
+    el.className = 'sklad-label size-' + size;
+    el.style.maxWidth = size === '58' ? '210px' : (size === 'A4' ? '420px' : (size === '84' ? '318px' : '280px'));
+    applyPageSize(size);
   }
 
   function renderSkladLabel() {
@@ -624,7 +790,7 @@
   }
 
   // Ishga tushirish
-  document.getElementById('p_sana').value = getToday();
+  applyPageSize('84');
   document.getElementById('s_id').value = generateSkladId();
   renderReceipt();
   renderSkladLabel();
