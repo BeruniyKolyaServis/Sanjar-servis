@@ -120,7 +120,7 @@
   .receipt-paper.size-58 { max-width: 220px; padding: 6px 8px; }
   .receipt-paper.size-A4 { max-width: 520px; padding: 18px 22px; }
 
-  /* KS | ID Header (rasmdagidek) */
+  /* KS | ID Header */
   .ks-header {
     display: flex;
     align-items: center;
@@ -235,6 +235,44 @@
   .r-footer-lines .r-line { display: flex; font-size: 12px; font-weight: 800; margin-bottom: 4px; gap: 4px; }
   .r-footer-lines .r-line span { flex: 1; border-bottom: 1px dotted #000; }
 
+  /* 2-BO'LIM: RASM CHEK */
+  .img-upload-box {
+    border: 2px dashed var(--primary);
+    background: #f0f7ff;
+    border-radius: 12px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .img-upload-box strong { color: var(--primary-dark); display: block; margin-top: 6px; font-size: 15px; }
+  .img-upload-box span { color: var(--muted); font-size: 12px; }
+  .img-print-paper {
+    background: #fff;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 6px;
+    width: 100%;
+    max-width: 318px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+  }
+  .img-print-paper.size-84 { max-width: 318px; }
+  .img-print-paper.size-80 { max-width: 302px; }
+  .img-print-paper.size-58 { max-width: 220px; }
+  .img-print-paper.size-A4 { max-width: 520px; }
+  .img-print-paper img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+  }
+  .img-print-paper img.bw-filter {
+    filter: grayscale(100%) contrast(165%) brightness(105%);
+  }
+
   /* SKLAD LABEL STYLE */
   .sklad-label {
     background: #fff; color: #000; width: 100%; max-width: 280px;
@@ -270,14 +308,14 @@
   /* Bottom Navigation */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--primary); padding: 8px 10px;
-    display: flex; justify-content: space-around; gap: 6px;
+    background: var(--primary); padding: 8px 6px;
+    display: flex; justify-content: space-around; gap: 4px;
     box-shadow: 0 -2px 10px rgba(0,0,0,0.12); z-index: 100;
   }
   .nav-btn {
-    flex: 1; max-width: 180px; background: transparent; border: none;
-    color: rgba(255,255,255,0.85); padding: 8px 6px; border-radius: 10px;
-    font-size: 12px; font-weight: 600; cursor: pointer;
+    flex: 1; max-width: 160px; background: transparent; border: none;
+    color: rgba(255,255,255,0.85); padding: 7px 4px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 3px;
   }
   .nav-btn.active { background: #fff; color: var(--primary-dark); }
@@ -291,16 +329,18 @@
     .card { border: none; box-shadow: none; padding: 0; margin: 0; background: #fff; }
     .preview-wrapper { background: #fff; padding: 0; margin: 0; display: block; }
     .preview-label { display: none; }
-    .receipt-paper, .sklad-label {
-      border-color: #000;
+    .receipt-paper, .sklad-label, .img-print-paper {
+      border: none;
       max-width: 100% !important;
       width: 100% !important;
       margin: 0 !important;
+      padding: 0 !important;
     }
-    .receipt-paper.size-84, .sklad-label.size-84 { width: 84mm !important; }
-    .receipt-paper.size-80, .sklad-label.size-80 { width: 80mm !important; }
-    .receipt-paper.size-58, .sklad-label.size-58 { width: 58mm !important; }
-    .receipt-paper.size-A4, .sklad-label.size-A4 { width: 190mm !important; margin: 10mm auto !important; }
+    .receipt-paper { border: 2px solid #000; padding: 8px !important; }
+    .receipt-paper.size-84, .sklad-label.size-84, .img-print-paper.size-84 { width: 84mm !important; }
+    .receipt-paper.size-80, .sklad-label.size-80, .img-print-paper.size-80 { width: 80mm !important; }
+    .receipt-paper.size-58, .sklad-label.size-58, .img-print-paper.size-58 { width: 58mm !important; }
+    .receipt-paper.size-A4, .sklad-label.size-A4, .img-print-paper.size-A4 { width: 190mm !important; margin: 5mm auto !important; }
   }
 </style>
 </head>
@@ -322,7 +362,6 @@
       </div>
 
       <div class="grid-2">
-        <!-- Chap tomon: Forma (ixtiyoriy to'ldirish uchun) -->
         <div class="no-print">
           <div class="btn-group">
             <button class="btn btn-outline active" id="tab-buyurtma" onclick="setTemplate('buyurtma')">1. KS BLANK (ID)</button>
@@ -381,7 +420,6 @@
             <input type="text" id="p_muammo" placeholder="ixtiyoriy..." oninput="renderReceipt()">
           </div>
 
-          <!-- KS Blank uchun qo'shimcha -->
           <div class="form-row" id="wrap-buyurtma-extra">
             <div class="field">
               <label>🔧</label>
@@ -393,7 +431,6 @@
             </div>
           </div>
 
-          <!-- Kafolat taloni uchun qo'shimcha -->
           <div class="form-row" id="wrap-kafolat-extra" style="display:none;">
             <div class="field">
               <label>Garantiya muddati</label>
@@ -421,7 +458,6 @@
           </div>
         </div>
 
-        <!-- O'ng tomon: Jonli ko'rinish -->
         <div class="preview-wrapper">
           <div class="preview-label no-print">CHEK KO‘RINISHI (JONLI — <span id="lbl-size-info">84 mm</span>)</div>
           <div id="receipt-preview" class="receipt-paper size-84"></div>
@@ -430,11 +466,65 @@
     </div>
   </div>
 
-  <!-- 2-BO'LIM: SKLAD PRINTER -->
+  <!-- 2-BO'LIM: RASM CHEK (SKRINSHOT CHOP ETISH) -->
+  <div id="sec-image-print" class="section">
+    <div class="card">
+      <div class="card-header no-print">
+        <div class="card-title">🖼 2. Rasm Chek (Skrinshot chop etish)</div>
+        <span class="badge">84mm • 80mm • 58mm • A4</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="no-print">
+          <input type="file" id="img-input" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+          <div class="img-upload-box" onclick="document.getElementById('img-input').click()">
+            <div style="font-size:32px;">📤</div>
+            <strong>Rasm yoki skrinshot tanlash</strong>
+            <span>Galereyadan istalgan rasmni yuklang</span>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label>CHOP ETISH REJIMI (TINIQLIK)</label>
+            <div class="btn-group">
+              <button class="btn btn-outline active" id="btn-bw" onclick="setImgFilter(true)">Oq-qora / Tiniq</button>
+              <button class="btn btn-outline" id="btn-color" onclick="setImgFilter(false)">Asl rangida</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label>PRINTER QOG‘OZ O‘LCHAMI (AVTO @page)</label>
+            <div class="size-btns" id="i-size-btns">
+              <button class="size-btn active" onclick="setImgSize('84', this)">84 mm</button>
+              <button class="size-btn" onclick="setImgSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setImgSize('58', this)">58 mm</button>
+              <button class="size-btn" onclick="setImgSize('A4', this)">A4</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="printWithSize(currentImgSize)">🖨 Rasmni chek qilib chiqarish</button>
+            <button class="btn btn-outline btn-sm" onclick="clearImagePrint()">Tozalash</button>
+          </div>
+        </div>
+
+        <div class="preview-wrapper">
+          <div class="preview-label no-print">RASM CHEK KO‘RINISHI (<span id="lbl-img-size">84 mm</span>)</div>
+          <div class="img-print-paper size-84" id="img-print-paper">
+            <div id="img-placeholder" style="color:#64748b; font-size:13px; text-align:center; padding:24px 10px;">
+              Rasm tanlanganda bu yerda ko‘rinadi
+            </div>
+            <img id="img-preview" src="" alt="" class="bw-filter" style="display:none;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-BO'LIM: SKLAD PRINTER -->
   <div id="sec-sklad-printer" class="section">
     <div class="card">
       <div class="card-header no-print">
-        <div class="card-title">🏷 2. Sklad Printer (Etiketka va QR)</div>
+        <div class="card-title">🏷 3. Sklad Printer (Etiketka va QR)</div>
         <span class="badge">84mm • 80mm • 58mm • A4</span>
       </div>
 
@@ -490,11 +580,11 @@
     </div>
   </div>
 
-  <!-- 3-BO'LIM: SKLAD MA'LUMOTLARI -->
+  <!-- 4-BO'LIM: SKLAD MA'LUMOTLARI -->
   <div id="sec-sklad-data" class="section">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">📦 3. Sklad ro‘yxati</div>
+        <div class="card-title">📦 4. Sklad ro‘yxati</div>
         <span class="badge" id="sklad-count">0 ta</span>
       </div>
       <input type="text" class="search-box" id="sklad-search" placeholder="Zapchast, brend yoki ID bo‘yicha qidirish..." oninput="renderSkladList()">
@@ -510,13 +600,17 @@
     <span class="ico">🖨</span>
     <span>1. Printer</span>
   </button>
+  <button class="nav-btn" onclick="showSection('sec-image-print', this)">
+    <span class="ico">🖼</span>
+    <span>2. Rasm Chek</span>
+  </button>
   <button class="nav-btn" onclick="showSection('sec-sklad-printer', this)">
     <span class="ico">🏷</span>
-    <span>2. Sklad Printer</span>
+    <span>3. Sklad</span>
   </button>
   <button class="nav-btn" onclick="showSection('sec-sklad-data', this)">
     <span class="ico">📦</span>
-    <span>3. Sklad ro‘yxati</span>
+    <span>4. Ro‘yxat</span>
   </button>
 </div>
 
@@ -524,10 +618,10 @@
   let currentTemplate = 'buyurtma';
   let currentPrinterSize = '84';
   let currentSkladSize = '84';
+  let currentImgSize = '84';
   let qrInstance = null;
   let skladItems = JSON.parse(localStorage.getItem('ks_sklad_items') || '[]');
 
-  // @page o'lchamini avtomatik yangilash (Google Chrome sozlamasiga kirmaslik uchun)
   function applyPageSize(size) {
     const styleEl = document.getElementById('dynamic-page-style');
     if (size === 'A4') {
@@ -542,7 +636,6 @@
     window.print();
   }
 
-  // Bugungi sana (DD.MM.YYYY)
   function getToday() {
     const d = new Date();
     const dd = String(d.getDate()).padStart(2, '0');
@@ -560,7 +653,6 @@
     return `${dd}${mm}${yy}-${seq}`;
   }
 
-  // Bo'limlarni almashtirish
   function showSection(id, btn) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -569,6 +661,7 @@
     if (id === 'sec-sklad-data') renderSkladList();
     if (id === 'sec-sklad-printer') { applyPageSize(currentSkladSize); renderSkladLabel(); }
     if (id === 'sec-printer') { applyPageSize(currentPrinterSize); renderReceipt(); }
+    if (id === 'sec-image-print') { applyPageSize(currentImgSize); }
   }
 
   // 1-BO'LIM: Shablonni almashtirish
@@ -594,7 +687,6 @@
     renderReceipt();
   }
 
-  // Yozuvsiz SVG ikonkalari (tashlangan rasmga 100% mos)
   const ICONS = {
     cal: `<svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h3v3H7v-3zm4 0h3v3h-3v-3zm4 0h2v3h-2v-3zm-8 4h3v3H7v-3zm4 0h3v3h-3v-3zm4 0h2v3h-2v-3z"/></svg>`,
     tag: `<svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>`,
@@ -640,7 +732,6 @@
     preview.className = 'receipt-paper size-' + currentPrinterSize;
 
     if (currentTemplate === 'buyurtma') {
-      // Tashlangan rasm: KS | ID: ........... | [belgi] + 10 ta ikonka, hech qanday yozuvsiz
       preview.innerHTML = `
         <div class="ks-header">
           <div class="ks-logo">KS</div>
@@ -662,7 +753,6 @@
         ${ksRow(ICONS.recycle, holat, true)}
       `;
     } else {
-      // KS | GARANTIYA TALONI
       preview.innerHTML = `
         <div class="r-header">
           <div class="r-ks">KS</div>
@@ -694,7 +784,44 @@
     renderReceipt();
   }
 
-  // 2-BO'LIM: Sklad etiketka
+  // 2-BO'LIM: Rasm chek
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = document.getElementById('img-preview');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('img-placeholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setImgFilter(isBW) {
+    document.getElementById('btn-bw').classList.toggle('active', isBW);
+    document.getElementById('btn-color').classList.toggle('active', !isBW);
+    document.getElementById('img-preview').classList.toggle('bw-filter', isBW);
+  }
+
+  function setImgSize(size, btn) {
+    currentImgSize = size;
+    document.querySelectorAll('#i-size-btns .size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('lbl-img-size').textContent = size === 'A4' ? 'A4' : size + ' mm';
+    document.getElementById('img-print-paper').className = 'img-print-paper size-' + size;
+    applyPageSize(size);
+  }
+
+  function clearImagePrint() {
+    document.getElementById('img-input').value = '';
+    const img = document.getElementById('img-preview');
+    img.src = '';
+    img.style.display = 'none';
+    document.getElementById('img-placeholder').style.display = 'block';
+  }
+
+  // 3-BO'LIM: Sklad etiketka
   function setSkladSize(size, btn) {
     currentSkladSize = size;
     document.querySelectorAll('#s-size-btns .size-btn').forEach(b => b.classList.remove('active'));
@@ -745,7 +872,7 @@
     alert('Skladga qo‘shildi!');
   }
 
-  // 3-BO'LIM: Sklad ro'yxati
+  // 4-BO'LIM: Sklad ro'yxati
   function renderSkladList() {
     const q = (document.getElementById('sklad-search').value || '').toLowerCase();
     const filtered = skladItems.filter(it =>
@@ -779,7 +906,7 @@
     document.getElementById('s_id').value = id;
     document.getElementById('s_nomi').value = nomi;
     document.getElementById('s_brend').value = brend;
-    showSection('sec-sklad-printer', document.querySelectorAll('.nav-btn')[1]);
+    showSection('sec-sklad-printer', document.querySelectorAll('.nav-btn')[2]);
   }
 
   function deleteSkladItem(idx) {
