@@ -95,11 +95,11 @@
   .btn-danger { background: #ef4444; color: #fff; flex: none; }
 
   /* Size selector */
-  .size-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+  .size-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .size-btn {
-    flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 9px;
+    flex: 1 1 60px; padding: 8px 6px; border: 1px solid var(--border); border-radius: 9px;
     background: #f1f5f9; font-weight: 700; cursor: pointer; text-align: center;
-    font-size: 13px;
+    font-size: 12.5px; white-space: nowrap;
   }
   .size-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
@@ -117,6 +117,8 @@
   }
   .receipt-paper.size-84 { max-width: 318px; }
   .receipt-paper.size-80 { max-width: 302px; }
+  .receipt-paper.size-70 { max-width: 265px; padding: 8px 10px; }
+  .receipt-paper.size-66 { max-width: 250px; padding: 7px 9px; }
   .receipt-paper.size-58 { max-width: 220px; padding: 6px 8px; }
   .receipt-paper.size-A4 { max-width: 520px; padding: 18px 22px; }
 
@@ -162,9 +164,9 @@
     align-items: center;
     justify-content: center;
   }
-  .size-58 .ks-logo { font-size: 24px; }
-  .size-58 .ks-id-area { font-size: 15px; }
-  .size-58 .ks-badge-right svg { width: 22px; height: 22px; }
+  .size-58 .ks-logo, .size-66 .ks-logo { font-size: 24px; }
+  .size-58 .ks-id-area, .size-66 .ks-id-area { font-size: 15px; }
+  .size-58 .ks-badge-right svg, .size-66 .ks-badge-right svg { width: 22px; height: 22px; }
 
   /* Yozuvsiz ikonka + chiziq qatorlari */
   .ks-row {
@@ -235,32 +237,36 @@
   .r-footer-lines .r-line { display: flex; font-size: 12px; font-weight: 800; margin-bottom: 4px; gap: 4px; }
   .r-footer-lines .r-line span { flex: 1; border-bottom: 1px dotted #000; }
 
-  /* 2-BO'LIM: RASM CHEK */
+  /* 2-BO'LIM: RASM VA MATN CHEK */
   .img-upload-box {
     border: 2px dashed var(--primary);
     background: #f0f7ff;
     border-radius: 12px;
-    padding: 20px 14px;
+    padding: 18px 14px;
     text-align: center;
     cursor: pointer;
     margin-bottom: 12px;
   }
-  .img-upload-box strong { color: var(--primary-dark); display: block; margin-top: 6px; font-size: 15px; }
+  .img-upload-box strong { color: var(--primary-dark); display: block; margin-top: 4px; font-size: 15px; }
   .img-upload-box span { color: var(--muted); font-size: 12px; }
   .img-print-paper {
     background: #fff;
     border: 1px dashed #94a3b8;
     border-radius: 8px;
-    padding: 6px;
+    padding: 8px;
     width: 100%;
     max-width: 318px;
     display: flex;
+    flex-direction: column;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     min-height: 120px;
+    color: #000;
   }
   .img-print-paper.size-84 { max-width: 318px; }
   .img-print-paper.size-80 { max-width: 302px; }
+  .img-print-paper.size-70 { max-width: 265px; }
+  .img-print-paper.size-66 { max-width: 250px; }
   .img-print-paper.size-58 { max-width: 220px; }
   .img-print-paper.size-A4 { max-width: 520px; }
   .img-print-paper img {
@@ -271,6 +277,22 @@
   }
   .img-print-paper img.bw-filter {
     filter: grayscale(100%) contrast(165%) brightness(105%);
+  }
+  .text-receipt-preview {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: "Courier New", Courier, monospace, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #000;
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  .text-receipt-preview.with-border {
+    border-top: 1.5px dashed #000;
+    margin-top: 6px;
+    padding-top: 6px;
   }
 
   /* SKLAD LABEL STYLE */
@@ -321,24 +343,43 @@
   .nav-btn.active { background: #fff; color: var(--primary-dark); }
   .nav-btn .ico { font-size: 18px; }
 
-  /* PRINT STYLES */
+  /* PRINT STYLES — 2-varaqqa o'tib ketmasligi uchun */
   @media print {
-    html, body { background: #fff; padding: 0; margin: 0; width: 100%; }
+    html, body {
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
     .topbar, .bottom-nav, .no-print { display: none !important; }
-    .container { margin: 0; padding: 0; max-width: 100%; width: 100%; }
-    .card { border: none; box-shadow: none; padding: 0; margin: 0; background: #fff; }
-    .preview-wrapper { background: #fff; padding: 0; margin: 0; display: block; }
-    .preview-label { display: none; }
+    .container { margin: 0 !important; padding: 0 !important; max-width: 100% !important; width: 100% !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+    .grid-2 { display: block !important; }
+    .preview-wrapper { background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+    .preview-label { display: none !important; }
+
     .receipt-paper, .sklad-label, .img-print-paper {
-      border: none;
+      border: none !important;
       max-width: 100% !important;
       width: 100% !important;
       margin: 0 !important;
-      padding: 0 !important;
+      padding: 2mm !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
     }
-    .receipt-paper { border: 2px solid #000; padding: 8px !important; }
+    .receipt-paper { border: 2px solid #000 !important; }
+    .img-print-paper { padding: 2mm !important; min-height: 0 !important; }
+    .img-print-paper img { max-width: 100% !important; height: auto !important; page-break-inside: avoid !important; }
+    .text-receipt-preview { page-break-inside: avoid !important; break-inside: avoid !important; }
+
     .receipt-paper.size-84, .sklad-label.size-84, .img-print-paper.size-84 { width: 84mm !important; }
     .receipt-paper.size-80, .sklad-label.size-80, .img-print-paper.size-80 { width: 80mm !important; }
+    .receipt-paper.size-70, .sklad-label.size-70, .img-print-paper.size-70 { width: 70mm !important; }
+    .receipt-paper.size-66, .sklad-label.size-66, .img-print-paper.size-66 { width: 66mm !important; }
     .receipt-paper.size-58, .sklad-label.size-58, .img-print-paper.size-58 { width: 58mm !important; }
     .receipt-paper.size-A4, .sklad-label.size-A4, .img-print-paper.size-A4 { width: 190mm !important; margin: 5mm auto !important; }
   }
@@ -348,7 +389,7 @@
 
 <div class="topbar no-print">
   <span>Admin Panel — Printer & Sklad</span>
-  <span style="font-size:12px; opacity:0.9;">84mm / 80mm / 58mm / A4</span>
+  <span style="font-size:12px; opacity:0.9;">84 / 80 / 70 / 66 / 58 mm / A4</span>
 </div>
 
 <div class="container">
@@ -447,13 +488,15 @@
             <div class="size-btns" id="p-size-btns">
               <button class="size-btn active" onclick="setPrinterSize('84', this)">84 mm</button>
               <button class="size-btn" onclick="setPrinterSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setPrinterSize('70', this)">70 mm</button>
+              <button class="size-btn" onclick="setPrinterSize('66', this)">66 mm</button>
               <button class="size-btn" onclick="setPrinterSize('58', this)">58 mm</button>
               <button class="size-btn" onclick="setPrinterSize('A4', this)">A4</button>
             </div>
           </div>
 
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" onclick="printWithSize(currentPrinterSize)">🖨 Chekni chop etish</button>
+            <button class="btn btn-primary" onclick="printWithSize(currentPrinterSize, 'receipt-preview')">🖨 Chekni chop etish</button>
             <button class="btn btn-outline btn-sm" onclick="clearPrinter()">Tozalash</button>
           </div>
         </div>
@@ -466,25 +509,31 @@
     </div>
   </div>
 
-  <!-- 2-BO'LIM: RASM CHEK (SKRINSHOT CHOP ETISH) -->
+  <!-- 2-BO'LIM: RASM VA MATN CHEK -->
   <div id="sec-image-print" class="section">
     <div class="card">
       <div class="card-header no-print">
-        <div class="card-title">🖼 2. Rasm Chek (Skrinshot chop etish)</div>
-        <span class="badge">84mm • 80mm • 58mm • A4</span>
+        <div class="card-title">🖼 2. Rasm va Matn Chek</div>
+        <span class="badge">84 • 80 • 70 • 66 • 58 mm • A4</span>
       </div>
 
       <div class="grid-2">
         <div class="no-print">
           <input type="file" id="img-input" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
           <div class="img-upload-box" onclick="document.getElementById('img-input').click()">
-            <div style="font-size:32px;">📤</div>
+            <div style="font-size:30px;">📤</div>
             <strong>Rasm yoki skrinshot tanlash</strong>
             <span>Galereyadan istalgan rasmni yuklang</span>
           </div>
 
+          <!-- MATN (KOPIYA QILIB TASHLASH) MAYDONI -->
+          <div class="field" style="margin-bottom:12px;">
+            <label>MATN (KOPIYA QILIB TASHLANG — CHEK BO‘LIB CHIQADI)</label>
+            <textarea id="img-text-input" rows="5" placeholder="Bu yerga istalgan matnni yozing yoki nusxa (kopiya) qilib tashlang..." oninput="renderImgText()"></textarea>
+          </div>
+
           <div class="field" style="margin-bottom:10px;">
-            <label>CHOP ETISH REJIMI (TINIQLIK)</label>
+            <label>RASM CHOP ETISH REJIMI (TINIQLIK)</label>
             <div class="btn-group">
               <button class="btn btn-outline active" id="btn-bw" onclick="setImgFilter(true)">Oq-qora / Tiniq</button>
               <button class="btn btn-outline" id="btn-color" onclick="setImgFilter(false)">Asl rangida</button>
@@ -496,24 +545,27 @@
             <div class="size-btns" id="i-size-btns">
               <button class="size-btn active" onclick="setImgSize('84', this)">84 mm</button>
               <button class="size-btn" onclick="setImgSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setImgSize('70', this)">70 mm</button>
+              <button class="size-btn" onclick="setImgSize('66', this)">66 mm</button>
               <button class="size-btn" onclick="setImgSize('58', this)">58 mm</button>
               <button class="size-btn" onclick="setImgSize('A4', this)">A4</button>
             </div>
           </div>
 
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" onclick="printWithSize(currentImgSize)">🖨 Rasmni chek qilib chiqarish</button>
+            <button class="btn btn-primary" onclick="printWithSize(currentImgSize, 'img-print-paper')">🖨 Chek qilib chiqarish</button>
             <button class="btn btn-outline btn-sm" onclick="clearImagePrint()">Tozalash</button>
           </div>
         </div>
 
         <div class="preview-wrapper">
-          <div class="preview-label no-print">RASM CHEK KO‘RINISHI (<span id="lbl-img-size">84 mm</span>)</div>
+          <div class="preview-label no-print">CHEK KO‘RINISHI (<span id="lbl-img-size">84 mm</span>)</div>
           <div class="img-print-paper size-84" id="img-print-paper">
             <div id="img-placeholder" style="color:#64748b; font-size:13px; text-align:center; padding:24px 10px;">
-              Rasm tanlanganda bu yerda ko‘rinadi
+              Rasm tanlanganda yoki matn kiritilganda bu yerda ko‘rinadi
             </div>
             <img id="img-preview" src="" alt="" class="bw-filter" style="display:none;">
+            <div id="text-receipt-preview" class="text-receipt-preview" style="display:none;"></div>
           </div>
         </div>
       </div>
@@ -525,7 +577,7 @@
     <div class="card">
       <div class="card-header no-print">
         <div class="card-title">🏷 3. Sklad Printer (Etiketka va QR)</div>
-        <span class="badge">84mm • 80mm • 58mm • A4</span>
+        <span class="badge">84 • 80 • 70 • 66 • 58 mm • A4</span>
       </div>
 
       <div class="grid-2">
@@ -551,6 +603,8 @@
             <div class="size-btns" id="s-size-btns">
               <button class="size-btn active" onclick="setSkladSize('84', this)">84 mm</button>
               <button class="size-btn" onclick="setSkladSize('80', this)">80 mm</button>
+              <button class="size-btn" onclick="setSkladSize('70', this)">70 mm</button>
+              <button class="size-btn" onclick="setSkladSize('66', this)">66 mm</button>
               <button class="size-btn" onclick="setSkladSize('58', this)">58 mm</button>
               <button class="size-btn" onclick="setSkladSize('A4', this)">A4</button>
             </div>
@@ -558,7 +612,7 @@
 
           <div class="btn-group">
             <button class="btn btn-primary" onclick="addSkladItem()">✓ Skladga qo‘shish</button>
-            <button class="btn btn-outline" onclick="printWithSize(currentSkladSize)">🖨 Printer</button>
+            <button class="btn btn-outline" onclick="printWithSize(currentSkladSize, 'sklad-label-preview')">🖨 Printer</button>
           </div>
         </div>
 
@@ -602,7 +656,7 @@
   </button>
   <button class="nav-btn" onclick="showSection('sec-image-print', this)">
     <span class="ico">🖼</span>
-    <span>2. Rasm Chek</span>
+    <span>2. Rasm/Matn</span>
   </button>
   <button class="nav-btn" onclick="showSection('sec-sklad-printer', this)">
     <span class="ico">🏷</span>
@@ -622,18 +676,36 @@
   let qrInstance = null;
   let skladItems = JSON.parse(localStorage.getItem('ks_sklad_items') || '[]');
 
-  function applyPageSize(size) {
+  // AVTOMATIK @page O'LCHAMINI HISOBLASH (2-varaqqa o'tib ketmaslik uchun)
+  function applyPageSize(size, elementId) {
     const styleEl = document.getElementById('dynamic-page-style');
     if (size === 'A4') {
       styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+      return;
+    }
+
+    let heightMm = 0;
+    if (elementId) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        const pxHeight = el.scrollHeight || el.getBoundingClientRect().height || 0;
+        // 1px ≈ 0.264583mm, + 12mm xavfsizlik zaxirasi
+        heightMm = Math.ceil(pxHeight * 0.264583) + 12;
+      }
+    }
+
+    if (heightMm > 40) {
+      styleEl.textContent = `@page { size: ${size}mm ${heightMm}mm; margin: 0; }`;
     } else {
       styleEl.textContent = `@page { size: ${size}mm auto; margin: 0; }`;
     }
   }
 
-  function printWithSize(size) {
-    applyPageSize(size);
-    window.print();
+  function printWithSize(size, elementId) {
+    applyPageSize(size, elementId);
+    setTimeout(() => {
+      window.print();
+    }, 60);
   }
 
   function getToday() {
@@ -659,9 +731,9 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (id === 'sec-sklad-data') renderSkladList();
-    if (id === 'sec-sklad-printer') { applyPageSize(currentSkladSize); renderSkladLabel(); }
-    if (id === 'sec-printer') { applyPageSize(currentPrinterSize); renderReceipt(); }
-    if (id === 'sec-image-print') { applyPageSize(currentImgSize); }
+    if (id === 'sec-sklad-printer') { applyPageSize(currentSkladSize, 'sklad-label-preview'); renderSkladLabel(); }
+    if (id === 'sec-printer') { applyPageSize(currentPrinterSize, 'receipt-preview'); renderReceipt(); }
+    if (id === 'sec-image-print') { applyPageSize(currentImgSize, 'img-print-paper'); renderImgText(); }
   }
 
   // 1-BO'LIM: Shablonni almashtirish
@@ -683,8 +755,8 @@
     document.querySelectorAll('#p-size-btns .size-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('lbl-size-info').textContent = size === 'A4' ? 'A4' : size + ' mm';
-    applyPageSize(size);
     renderReceipt();
+    applyPageSize(size, 'receipt-preview');
   }
 
   const ICONS = {
@@ -784,18 +856,41 @@
     renderReceipt();
   }
 
-  // 2-BO'LIM: Rasm chek
+  // 2-BO'LIM: Rasm va Matn chek
   function handleImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = document.getElementById('img-preview');
+      img.onload = function() {
+        applyPageSize(currentImgSize, 'img-print-paper');
+      };
       img.src = e.target.result;
       img.style.display = 'block';
-      document.getElementById('img-placeholder').style.display = 'none';
+      renderImgText();
     };
     reader.readAsDataURL(file);
+  }
+
+  function renderImgText() {
+    const img = document.getElementById('img-preview');
+    const hasImg = img.getAttribute('src') && img.style.display !== 'none';
+    const text = document.getElementById('img-text-input').value;
+    const textEl = document.getElementById('text-receipt-preview');
+    const placeholder = document.getElementById('img-placeholder');
+
+    if (text.trim().length > 0) {
+      textEl.textContent = text;
+      textEl.style.display = 'block';
+      textEl.classList.toggle('with-border', hasImg);
+    } else {
+      textEl.style.display = 'none';
+      textEl.textContent = '';
+    }
+
+    placeholder.style.display = (!hasImg && text.trim().length === 0) ? 'block' : 'none';
+    applyPageSize(currentImgSize, 'img-print-paper');
   }
 
   function setImgFilter(isBW) {
@@ -810,15 +905,16 @@
     btn.classList.add('active');
     document.getElementById('lbl-img-size').textContent = size === 'A4' ? 'A4' : size + ' mm';
     document.getElementById('img-print-paper').className = 'img-print-paper size-' + size;
-    applyPageSize(size);
+    applyPageSize(size, 'img-print-paper');
   }
 
   function clearImagePrint() {
     document.getElementById('img-input').value = '';
+    document.getElementById('img-text-input').value = '';
     const img = document.getElementById('img-preview');
     img.src = '';
     img.style.display = 'none';
-    document.getElementById('img-placeholder').style.display = 'block';
+    renderImgText();
   }
 
   // 3-BO'LIM: Sklad etiketka
@@ -828,8 +924,9 @@
     btn.classList.add('active');
     const el = document.getElementById('sklad-label-preview');
     el.className = 'sklad-label size-' + size;
-    el.style.maxWidth = size === '58' ? '210px' : (size === 'A4' ? '420px' : (size === '84' ? '318px' : '280px'));
-    applyPageSize(size);
+    const widths = { '58': '210px', '66': '250px', '70': '265px', '80': '280px', '84': '318px', 'A4': '420px' };
+    el.style.maxWidth = widths[size] || '280px';
+    applyPageSize(size, 'sklad-label-preview');
   }
 
   function renderSkladLabel() {
@@ -917,7 +1014,7 @@
   }
 
   // Ishga tushirish
-  applyPageSize('84');
+  applyPageSize('84', 'receipt-preview');
   document.getElementById('s_id').value = generateSkladId();
   renderReceipt();
   renderSkladLabel();
