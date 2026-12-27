@@ -103,6 +103,44 @@
     .status-text.err { color: #dc2626; }
     .status-text.ok { color: #16a34a; }
 
+    /* NUSXALAB MATNNI YOZISH BO'LIMI */
+    .paste-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .paste-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .paste-section textarea {
+      width: 100%;
+      min-height: 85px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .btn-parse {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     .size-row {
       display: flex;
       gap: 8px;
@@ -344,12 +382,18 @@
   <div class="app">
     <div class="left-panel no-print">
       <div class="card">
-        <h2>1. Skrinshotni yuklang</h2>
+        <h2>1. Skrinshotni yuklang yoki matn tashlang</h2>
         <label class="upload-box">
           <input type="file" id="imageInput" accept="image/*" />
           <span class="upload-btn">Rasm tanlash (OCR bilan o‘qish)</span>
         </label>
-        <div class="status-text" id="statusText">Rasm tanlang — ma’lumotlar avtomatik chekka tushadi.</div>
+        <div class="status-text" id="statusText">Rasm tanlang yoki pastga matnni nusxalab tashlang.</div>
+
+        <div class="paste-section">
+          <label for="pasteInput">Nusxalab matnni yozish (Paste):</label>
+          <textarea id="pasteInput" placeholder="So'rov matnini shu yerga tashlang..."></textarea>
+          <button class="btn-parse" onclick="parseFromTextarea()">Matndan chek tayyorlash</button>
+        </div>
       </div>
 
       <div class="card">
@@ -449,7 +493,6 @@
 
     function updatePrintPageSize(mm) {
       const receipt = document.getElementById('receipt');
-      // Chekning real balandligini millimetrga o'girib, pastdan 3mm zaxira qo'shamiz
       const pxHeight = receipt.offsetHeight || 300;
       const mmHeight = Math.ceil(pxHeight * 0.264583) + 3;
       const styleEl = document.getElementById('dynamicPrintStyle');
@@ -571,6 +614,19 @@
       renderReceipt();
     }
 
+    function parseFromTextarea() {
+      const txt = document.getElementById('pasteInput').value.trim();
+      const status = document.getElementById('statusText');
+      if (!txt) {
+        status.className = 'status-text err';
+        status.textContent = 'Avval matnni yuqoridagi oynaga nusxalab tashlang.';
+        return;
+      }
+      parseOCRText(txt);
+      status.className = 'status-text ok';
+      status.textContent = 'Matn chekka tushirildi! Tekshirib chop etishingiz mumkin.';
+    }
+
     document.getElementById('imageInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -588,7 +644,7 @@
       reader.onload = async function () {
         try {
           const result = await Tesseract.recognize(reader.result, 'rus+eng', {
-            workerBlobURL: false,
+            workerBlobURL: true,
             workerPath: 'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',
             corePath: 'https://unpkg.com/tesseract.js-core@5.1.0/tesseract-core.wasm.js',
             logger: m => {
@@ -600,6 +656,7 @@
             }
           });
           parseOCRText(result.data.text || '');
+          document.getElementById('pasteInput').value = result.data.text || '';
           status.className = 'status-text ok';
           status.textContent = 'Tayyor! Maydonlarni tekshirib, chop etishingiz mumkin.';
         } catch (err) {
