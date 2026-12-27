@@ -3,9 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ixcham Chek Yaratish</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <title>Ixcham Chek Yaratish (PC)</title>
+  <!-- Asosiy va zaxira kutubxonalar -->
+  <script src="https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    if (typeof Tesseract === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"><\/script>');
+    }
+    if (typeof html2canvas === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>');
+    }
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -14,33 +23,60 @@
 
     body {
       margin: 0;
-      padding: 10px;
-      background: #f0f2f5;
+      padding: 14px;
+      background: #e2e8f0;
       color: #111;
     }
 
+    /* KOMPYUTER UCHUN 2 USTUNLI YONMA-YON LAYOUT */
     .app {
-      max-width: 500px;
+      width: 100%;
+      max-width: 1440px;
       margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(420px, 1.15fr) minmax(360px, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .right-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .right-panel {
+        position: static;
+      }
     }
 
     .card {
       background: #fff;
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .card h2 {
-      margin: 0 0 8px;
-      font-size: 14px;
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #0f172a;
     }
 
     .upload-box {
+      display: block;
       border: 2px dashed #2563eb;
       border-radius: 8px;
-      padding: 12px;
+      padding: 14px;
       text-align: center;
       background: #eff6ff;
       cursor: pointer;
@@ -54,34 +90,38 @@
       display: inline-block;
       background: #2563eb;
       color: #fff;
-      padding: 8px 14px;
+      padding: 9px 16px;
       border-radius: 6px;
       font-weight: bold;
       font-size: 13px;
     }
 
     .status-text {
-      margin-top: 6px;
-      font-size: 12px;
+      margin-top: 8px;
+      font-size: 12.5px;
       color: #334155;
-      min-height: 16px;
+      min-height: 18px;
+      font-weight: bold;
     }
+
+    .status-text.err { color: #dc2626; }
+    .status-text.ok { color: #16a34a; }
 
     .size-row {
       display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .size-btn {
       flex: 1;
-      padding: 7px;
+      padding: 9px;
       border: 2px solid #cbd5e1;
       background: #fff;
       border-radius: 6px;
       font-weight: bold;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .size-btn.active {
@@ -92,15 +132,15 @@
 
     .actions {
       display: flex;
-      gap: 6px;
+      gap: 8px;
     }
 
     .btn {
       flex: 1;
-      padding: 10px;
+      padding: 11px;
       border: none;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: bold;
       cursor: pointer;
       color: #fff;
@@ -112,19 +152,19 @@
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .field.full { grid-column: span 2; }
 
     .field label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: bold;
       color: #475569;
     }
@@ -132,24 +172,27 @@
     .field input,
     .field textarea {
       width: 100%;
-      padding: 6px 8px;
+      padding: 7px 9px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
-      font-size: 12px;
+      font-size: 13px;
     }
 
     .field textarea {
       resize: vertical;
-      min-height: 36px;
+      min-height: 40px;
     }
 
-    /* IXCHAM CHEK DIZAYNI */
+    /* O'NG TOMONDAGI CHEK KO'RINISHI */
     .preview-wrap {
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      background: #e2e8f0;
-      padding: 10px;
-      border-radius: 8px;
+      background: #cbd5e1;
+      padding: 16px;
+      border-radius: 10px;
+      min-height: 420px;
       overflow-x: auto;
     }
 
@@ -160,11 +203,12 @@
       padding: 1.5mm 1.5mm;
       text-align: center;
       line-height: 1.05;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
     }
 
     #receipt.size-66 { width: 66mm; }
-    #receipt.size-70 { width: 70mm; }
-    #receipt.size-84 { width: 84mm; }
+    #receipt.size-110 { width: 110mm; }
+    #receipt.size-120 { width: 120mm; }
 
     .r-top-id {
       display: flex;
@@ -297,7 +341,7 @@
       margin-top: 0.5px;
     }
 
-    /* PRINT SOZLAMALARI — IXCHAM VA BITTA SAHIFAGA SIG'ADIGAN */
+    /* PRINT SOZLAMALARI */
     @page {
       margin: 0;
       size: auto;
@@ -310,18 +354,25 @@
         background: #fff;
       }
 
-      .no-print {
+      .no-print,
+      .left-panel {
         display: none !important;
       }
 
       .app {
+        display: block;
         max-width: 100%;
         margin: 0;
+      }
+
+      .right-panel {
+        position: static;
       }
 
       .preview-wrap {
         padding: 0;
         background: #fff;
+        min-height: auto;
         display: block;
       }
 
@@ -329,6 +380,7 @@
         margin: 0 auto;
         padding: 1mm;
         max-width: 100%;
+        box-shadow: none;
         page-break-inside: avoid;
         break-inside: avoid;
       }
@@ -337,169 +389,175 @@
 </head>
 <body>
   <div class="app">
-    <div class="card no-print">
-      <h2>1. Skrinshotni yuklang</h2>
-      <label class="upload-box">
-        <input type="file" id="imageInput" accept="image/*" />
-        <span class="upload-btn">Rasm tanlash (OCR bilan o‘qish)</span>
-      </label>
-      <div class="status-text" id="statusText">Rasm tanlang — ma’lumotlar avtomatik chekka tushadi.</div>
-    </div>
-
-    <div class="card no-print">
-      <h2>2. Qog‘oz o‘lchami va chop etish</h2>
-      <div class="size-row">
-        <button class="size-btn active" data-size="66" onclick="setSize(66)">66 mm</button>
-        <button class="size-btn" data-size="70" onclick="setSize(70)">70 mm</button>
-        <button class="size-btn" data-size="84" onclick="setSize(84)">84 mm</button>
+    <!-- CHAP TOMON: BOSHQARUV VA TAHRIRLASH -->
+    <div class="left-panel no-print">
+      <div class="card">
+        <h2>1. Skrinshotni yuklang</h2>
+        <label class="upload-box">
+          <input type="file" id="imageInput" accept="image/*" />
+          <span class="upload-btn">Rasm tanlash (OCR bilan o‘qish)</span>
+        </label>
+        <div class="status-text" id="statusText">Rasm tanlang — ma’lumotlar avtomatik chekka tushadi.</div>
       </div>
-      <div class="actions">
-        <button class="btn btn-print" onclick="printReceipt()">Chop etish</button>
-        <button class="btn btn-png" onclick="downloadPNG()">PNG saqlash</button>
-      </div>
-    </div>
 
-    <div class="card no-print">
-      <h2>3. Ma’lumotlarni tekshirish / tahrirlash</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Buyurtma №</label>
-          <input id="f_id" value="27752" oninput="renderReceipt()" />
+      <div class="card">
+        <h2>2. Qog‘oz o‘lchami va chop etish</h2>
+        <div class="size-row">
+          <button class="size-btn active" data-size="66" onclick="setSize(66)">66 mm</button>
+          <button class="size-btn" data-size="110" onclick="setSize(110)">110 mm</button>
+          <button class="size-btn" data-size="120" onclick="setSize(120)">120 mm</button>
         </div>
-        <div class="field">
-          <label>Holat</label>
-          <input id="f_status" value="ПРОВЕРКА" oninput="renderReceipt()" />
-        </div>
-        <div class="field">
-          <label>Sana</label>
-          <input id="f_start" value="18.12.2026" oninput="renderReceipt()" />
-        </div>
-        <div class="field">
-          <label>Tugash sanasi</label>
-          <input id="f_end" value="21.12.2026" oninput="renderReceipt()" />
-        </div>
-        <div class="field">
-          <label>Xizmat</label>
-          <input id="f_service" value="G1" oninput="renderReceipt()" />
-        </div>
-        <div class="field">
-          <label>Yetkazish</label>
-          <input id="f_delivery" value="Ha" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Mijoz ismi</label>
-          <input id="f_client" value="Izzat" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Telefon raqam</label>
-          <input id="f_phone" value="+998990492729" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Mahsulot nomi</label>
-          <input id="f_product" value="RULLS BIG BEN 12" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Mahsulot turi</label>
-          <input id="f_ptype" value="Кондиционер" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Seriya raqami (bo‘sh qoldirsa yashiriladi)</label>
-          <input id="f_serial" value="1237H78G620201M00040" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Muammo (Batafsil)</label>
-          <textarea id="f_issue" oninput="renderReceipt()">ishlamayapti</textarea>
-        </div>
-        <div class="field full">
-          <label>Xizmat turi</label>
-          <input id="f_stype" value="Кондиционер 60 - Ремонт - Диагностика" oninput="renderReceipt()" />
-        </div>
-        <div class="field full">
-          <label>Manzil</label>
-          <textarea id="f_address" oninput="renderReceipt()">Sentr leader magazin</textarea>
+        <div class="actions">
+          <button class="btn btn-print" onclick="printReceipt()">Chop etish</button>
+          <button class="btn btn-png" onclick="downloadPNG()">PNG saqlash</button>
         </div>
       </div>
+
+      <div class="card">
+        <h2>3. Ma’lumotlarni tekshirish / tahrirlash</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Buyurtma №</label>
+            <input id="f_id" value="27752" oninput="renderReceipt()" />
+          </div>
+          <div class="field">
+            <label>Holat</label>
+            <input id="f_status" value="ПРОВЕРКА" oninput="renderReceipt()" />
+          </div>
+          <div class="field">
+            <label>Sana</label>
+            <input id="f_start" value="18.12.2026" oninput="renderReceipt()" />
+          </div>
+          <div class="field">
+            <label>Tugash sanasi</label>
+            <input id="f_end" value="21.12.2026" oninput="renderReceipt()" />
+          </div>
+          <div class="field">
+            <label>Xizmat</label>
+            <input id="f_service" value="G1" oninput="renderReceipt()" />
+          </div>
+          <div class="field">
+            <label>Yetkazish</label>
+            <input id="f_delivery" value="Ha" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Mijoz ismi</label>
+            <input id="f_client" value="Izzat" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Telefon raqam</label>
+            <input id="f_phone" value="+998990492729" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Mahsulot nomi</label>
+            <input id="f_product" value="RULLS BIG BEN 12" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Mahsulot turi</label>
+            <input id="f_ptype" value="Кондиционер" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Seriya raqami (bo‘sh qoldirsa yashiriladi)</label>
+            <input id="f_serial" value="1237H78G620201M00040" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Muammo (Batafsil)</label>
+            <textarea id="f_issue" oninput="renderReceipt()">ishlamayapti</textarea>
+          </div>
+          <div class="field full">
+            <label>Xizmat turi</label>
+            <input id="f_stype" value="Кондиционер 60 - Ремонт - Диагностика" oninput="renderReceipt()" />
+          </div>
+          <div class="field full">
+            <label>Manzil</label>
+            <textarea id="f_address" oninput="renderReceipt()">Sentr leader magazin</textarea>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="preview-wrap">
-      <div id="receipt" class="size-66">
-        <div class="r-top-id">
-          <span class="line"></span>
-          <span class="num" id="r_id">№ 27752</span>
-          <span class="line"></span>
-        </div>
-
-        <div class="r-dates">
-          <div>
-            <div class="r-date-label">SANA:</div>
-            <div class="r-date-val" id="r_start">18.12.2026</div>
-          </div>
-          <div class="vline"></div>
-          <div>
-            <div class="r-date-label">TUGASH:</div>
-            <div class="r-date-val" id="r_end">21.12.2026</div>
-          </div>
-        </div>
-
-        <div class="r-divider-diamond">
-          <span class="line"></span>
-          <span class="diamond"></span>
-          <span class="line"></span>
-        </div>
-
-        <div class="r-meta">
-          <div>XIZMAT: <span id="r_service">G1</span></div>
-          <div class="vline"></div>
-          <div>HOLAT: <span id="r_status">ПРОВЕРКА</span></div>
-        </div>
-
-        <div class="r-section">
-          <div class="r-pill-row">
+    <!-- O'NG TOMON: CHEK KO'RINISHI -->
+    <div class="right-panel">
+      <div class="preview-wrap">
+        <div id="receipt" class="size-66">
+          <div class="r-top-id">
             <span class="line"></span>
-            <span class="r-pill">MIJOZ MA'LUMOTI</span>
+            <span class="num" id="r_id">№ 27752</span>
             <span class="line"></span>
           </div>
-          <div class="r-big" id="r_client">Izzat</div>
-          <div class="r-med" id="r_phone">+998990492729</div>
-        </div>
 
-        <div class="r-section">
-          <div class="r-pill-row">
+          <div class="r-dates">
+            <div>
+              <div class="r-date-label">SANA:</div>
+              <div class="r-date-val" id="r_start">18.12.2026</div>
+            </div>
+            <div class="vline"></div>
+            <div>
+              <div class="r-date-label">TUGASH:</div>
+              <div class="r-date-val" id="r_end">21.12.2026</div>
+            </div>
+          </div>
+
+          <div class="r-divider-diamond">
             <span class="line"></span>
-            <span class="r-pill">MAHSULOT</span>
+            <span class="diamond"></span>
             <span class="line"></span>
           </div>
-          <div class="r-big" id="r_product">RULLS BIG BEN 12</div>
-          <div class="r-med" id="r_ptype">Кондиционер</div>
-          <div class="r-small" id="r_serial_wrap">Seriya raqami: <span id="r_serial">1237H78G620201M00040</span></div>
-        </div>
 
-        <div class="r-section">
-          <div class="r-pill-row">
-            <span class="line"></span>
-            <span class="r-pill">MUAMMO</span>
-            <span class="line"></span>
+          <div class="r-meta">
+            <div>XIZMAT: <span id="r_service">G1</span></div>
+            <div class="vline"></div>
+            <div>HOLAT: <span id="r_status">ПРОВЕРКА</span></div>
           </div>
-          <div class="r-big" id="r_issue">ishlamayapti</div>
-        </div>
 
-        <div class="r-section">
-          <div class="r-pill-row">
-            <span class="line"></span>
-            <span class="r-pill">XIZMAT TURI</span>
-            <span class="line"></span>
+          <div class="r-section">
+            <div class="r-pill-row">
+              <span class="line"></span>
+              <span class="r-pill">MIJOZ MA'LUMOTI</span>
+              <span class="line"></span>
+            </div>
+            <div class="r-big" id="r_client">Izzat</div>
+            <div class="r-med" id="r_phone">+998990492729</div>
           </div>
-          <div class="r-med" id="r_stype">Кондиционер 60 - Ремонт - Диагностика</div>
-          <div class="r-med">Yetkazish: <span id="r_delivery">Ha</span></div>
-        </div>
 
-        <div class="r-section">
-          <div class="r-pill-row">
-            <span class="line"></span>
-            <span class="r-pill">MANZIL</span>
-            <span class="line"></span>
+          <div class="r-section">
+            <div class="r-pill-row">
+              <span class="line"></span>
+              <span class="r-pill">MAHSULOT</span>
+              <span class="line"></span>
+            </div>
+            <div class="r-big" id="r_product">RULLS BIG BEN 12</div>
+            <div class="r-med" id="r_ptype">Кондиционер</div>
+            <div class="r-small" id="r_serial_wrap">Seriya raqami: <span id="r_serial">1237H78G620201M00040</span></div>
           </div>
-          <div class="r-big" id="r_address">Sentr leader magazin</div>
+
+          <div class="r-section">
+            <div class="r-pill-row">
+              <span class="line"></span>
+              <span class="r-pill">MUAMMO</span>
+              <span class="line"></span>
+            </div>
+            <div class="r-big" id="r_issue">ishlamayapti</div>
+          </div>
+
+          <div class="r-section">
+            <div class="r-pill-row">
+              <span class="line"></span>
+              <span class="r-pill">XIZMAT TURI</span>
+              <span class="line"></span>
+            </div>
+            <div class="r-med" id="r_stype">Кондиционер 60 - Ремонт - Диагностика</div>
+            <div class="r-med">Yetkazish: <span id="r_delivery">Ha</span></div>
+          </div>
+
+          <div class="r-section">
+            <div class="r-pill-row">
+              <span class="line"></span>
+              <span class="r-pill">MANZIL</span>
+              <span class="line"></span>
+            </div>
+            <div class="r-big" id="r_address">Sentr leader magazin</div>
+          </div>
         </div>
       </div>
     </div>
@@ -548,12 +606,44 @@
 
     async function downloadPNG() {
       const el = document.getElementById('receipt');
+      const status = document.getElementById('statusText');
+      if (typeof html2canvas === 'undefined') {
+        status.className = 'status-text err';
+        status.textContent = 'PNG kutubxonasi yuklanmadi. Internetni tekshiring.';
+        return;
+      }
       const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
       const link = document.createElement('a');
       const id = document.getElementById('f_id').value.trim() || 'chek';
       link.download = 'chek_' + id + '.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureTesseract() {
+      if (typeof Tesseract !== 'undefined') return true;
+      const urls = [
+        'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
+        'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'
+      ];
+      for (const u of urls) {
+        try {
+          await loadScript(u);
+          if (typeof Tesseract !== 'undefined') return true;
+        } catch (e) {}
+      }
+      return false;
     }
 
     function parseOCRText(raw) {
@@ -619,19 +709,34 @@
       const file = e.target.files[0];
       if (!file) return;
       const status = document.getElementById('statusText');
-      status.textContent = 'Rasm o‘qilmoqda... biroz kuting (OCR).';
+      status.className = 'status-text';
+      status.textContent = 'Kutubxona tekshirilmoqda...';
+
+      const ok = await ensureTesseract();
+      if (!ok) {
+        status.className = 'status-text err';
+        status.textContent = 'Xatolik: Internet yo‘q yoki OCR kutubxonasi bloklangan. Internetni tekshirib qayta urining.';
+        return;
+      }
+
+      status.textContent = 'Rasm o‘qilmoqda... biroz kuting.';
 
       try {
-        const result = await Tesseract.recognize(file, 'rus+eng', {
+        const worker = await Tesseract.createWorker('rus+eng', 1, {
           logger: m => {
             if (m.status === 'recognizing text') {
               status.textContent = 'O‘qilmoqda: ' + Math.round(m.progress * 100) + '%';
             }
           }
         });
-        parseOCRText(result.data.text || '');
+        const { data: { text } } = await worker.recognize(file);
+        await worker.terminate();
+
+        parseOCRText(text || '');
+        status.className = 'status-text ok';
         status.textContent = 'Tayyor! Maydonlarni tekshirib, chop etishingiz mumkin.';
       } catch (err) {
+        status.className = 'status-text err';
         status.textContent = 'Xatolik: ' + err.message;
       }
     });
