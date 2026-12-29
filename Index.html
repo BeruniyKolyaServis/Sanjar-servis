@@ -23,7 +23,17 @@
 .copybox{padding:14px}.copybox h3{margin:0 0 9px;font-size:17px;color:#124b9a}.copyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}.copy-input{min-height:46px}.bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.footer{text-align:center;margin:16px auto 20px;color:#174a9a;font-weight:700;font-style:italic}
 @media(max-width:1050px){.workspace{grid-template-columns:1fr}.sidebar{display:none}.layout{grid-template-columns:1fr}.preview-area{max-height:none}}
 @media(max-width:560px){.topbar{padding:14px}.brand h1{font-size:20px}.brand p{font-size:12px}.layout{padding:0 9px;margin:9px auto}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.copyrow{grid-template-columns:1fr}.bottom-actions{grid-template-columns:1fr}.receipt{max-width:100%}}
-@media print{body{background:#fff!important}.topbar,.sidebar,.no-print,.footer{display:none!important}.layout,.workspace,.stack,.rightcol{display:block!important;margin:0!important;padding:0!important;max-width:none!important}.card{border:0!important;box-shadow:none!important}.rightcol .card-title{display:none!important}.preview-area{padding:0!important;background:#fff!important;display:block!important;overflow:visible!important}.receipt{width:100%!important;max-width:none!important;margin:0!important;padding:2mm!important;box-shadow:none!important}.receipt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{
+@page{margin:0}
+html,body{margin:0!important;padding:0!important;background:#fff!important}
+.topbar,.sidebar,.no-print,.footer{display:none!important}
+.layout,.content,.workspace,.stack,.rightcol{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important}
+.card{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.rightcol .card-title,.rightcol .card-body{display:none!important}
+.preview-area{display:block!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+.receipt{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:2mm!important;box-shadow:none!important;border:0!important;border-radius:0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+.receipt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -36,7 +46,7 @@
 <label class="dropzone" id="dropzone"><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp"><span><span class="big">▧ ⬆</span>Rasmni tanlang yoki shu yerga tashlang<div class="sub">JPG, PNG yoki WEBP</div></span></label>
 <div class="btnrow"><button class="btn" id="readBtn" type="button">⌗ &nbsp; Rasmni o‘qish</button></div><div class="btnrow"><button class="btn secondary" id="clearBtn" type="button">⌫ &nbsp; Ma’lumotlarni tozalash</button><button class="btn green" id="printBtn" type="button">▣ &nbsp; Pechat</button></div><div class="status" id="statusText">Buyurtma rasmini yuklang, keyin «Rasmni o‘qish» tugmasini bosing.</div>
 </div></div>
-<div class="card"><h2 class="card-title">▤ &nbsp; O‘qilgan ma’lumotlar</h2><div class="card-body"><div class="fields">
+<div class="card no-print"><h2 class="card-title">▤ &nbsp; O‘qilgan ma’lumotlar</h2><div class="card-body"><div class="fields">
 <div class="field"><label>Buyurtma ID</label><input id="f_id" value="27071"></div><div class="field"><label>Holat</label><input id="f_status" value="СОЗДАНО"></div>
 <div class="field"><label>Sana</label><input id="f_start" value="14.12.2026"></div><div class="field"><label>Tugash sanasi</label><input id="f_end" value="17.12.2026"></div>
 <div class="field"><label>Xizmat</label><input id="f_service" value="G1"></div><div class="field"><label>Yetkazib berish</label><input id="f_delivery" value="Yo‘q"></div>
