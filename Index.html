@@ -25,14 +25,11 @@
 @media(max-width:560px){.topbar{padding:14px}.brand h1{font-size:20px}.brand p{font-size:12px}.layout{padding:0 9px;margin:9px auto}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.copyrow{grid-template-columns:1fr}.bottom-actions{grid-template-columns:1fr}.receipt{max-width:100%}}
 @media print{
 @page{margin:0}
-html,body{margin:0!important;padding:0!important;background:#fff!important}
-.topbar,.sidebar,.no-print,.footer{display:none!important}
-.layout,.content,.workspace,.stack,.rightcol{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important}
-.card{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-.rightcol .card-title,.rightcol .card-body{display:none!important}
-.preview-area{display:block!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
-.receipt{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:2mm!important;box-shadow:none!important;border:0!important;border-radius:0!important;break-inside:avoid!important;page-break-inside:avoid!important}
-.receipt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important}
+body *{visibility:hidden!important}
+#receipt,#receipt *{visibility:visible!important}
+#receipt{position:absolute!important;left:0!important;top:0!important;display:block!important;max-width:none!important;margin:0!important;padding:2mm!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}
+#receipt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
