@@ -1,212 +1,165 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beruniy Kolya Servis — Chek</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beruniy Kolya Servis — OCR va chek</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 20px 10px;
-    background: #dce8f6;
-    font-family: Arial, Helvetica, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-  .controls {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    background: #fff;
-    padding: 10px 14px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .controls select {
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid #b9d4ff;
-    font-size: 14px;
-    font-weight: 700;
-    color: #102b58;
-    outline: none;
-  }
-  .btn-print {
-    border: 0;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    background: linear-gradient(100deg, #087b4c, #11a66a);
-    color: #fff;
-  }
-  .receipt {
-    background: #fff;
-    color: #000;
-    width: 80mm;
-    max-width: 100%;
-    padding: 3mm 3.5mm;
-    text-align: center;
-    line-height: 1.15;
-    box-shadow: 0 3px 14px rgba(0,0,0,0.15);
-    overflow-wrap: anywhere;
-  }
-  .receipt.w58 { width: 58mm; }
-  .receipt.w80 { width: 80mm; }
-  .receipt.w110 { width: 110mm; }
-  .receipt .topid {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 900;
-    font-size: 20px;
-    margin-bottom: 7px;
-  }
-  .receipt .topid span:first-child,
-  .receipt .topid span:last-child {
-    height: 2px;
-    background: #000;
-    flex: 1;
-  }
-  .dates {
-    display: grid;
-    grid-template-columns: 1fr 1px 1fr;
-    align-items: center;
-    border-bottom: 1px solid #222;
-    padding-bottom: 6px;
-    margin-bottom: 6px;
-  }
-  .dates .v { height: 30px; background: #222; }
-  .date-label { font-size: 11px; font-weight: 800; }
-  .date-value { font-size: 14px; font-weight: 900; }
-  .rblock {
-    padding: 6px 2px;
-    border-bottom: 1px dashed #333;
-    text-align: left;
-  }
-  .rlabel {
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: #222;
-    margin-bottom: 2px;
-  }
-  .rvalue {
-    font-size: 14px;
-    font-weight: 800;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .rvalue.small { font-size: 12px; }
-  .rstatus {
-    display: inline-block;
-    border: 1.5px solid #111;
-    border-radius: 20px;
-    padding: 5px 12px;
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 900;
-    color: #000;
-    background: #fff;
-  }
+:root{--blue:#0754c9;--blue2:#0878f9;--pale:#eaf3ff;--line:#b9d4ff;--ink:#102b58;--muted:#60718d}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.topbar{background:linear-gradient(110deg,#0645ae,#0877ed);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:18px;box-shadow:0 5px 18px #0b4da533}
+.brand-icon{font-size:38px}.brand h1{font-size:27px;margin:0 0 4px}.brand p{margin:0;font-size:14px;opacity:.92}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;max-width:1600px;margin:16px auto;padding:0 16px}
+.sidebar{background:linear-gradient(#f8fbff,#dceaff);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:calc(100vh - 140px)}
+.nav{padding:13px 12px;border-radius:10px;margin-bottom:8px;font-weight:700;color:#16458e}.nav.active{background:linear-gradient(100deg,#0754c9,#1682ff);color:white}
+.content{min-width:0}.workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:0;min-width:0;background:#fff}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #174b8610}
+.card-title{margin:0;background:linear-gradient(100deg,#0754c9,#167cf2);color:#fff;padding:12px 16px;font-size:18px;display:flex;align-items:center;gap:10px}
+.card-body{padding:14px}.dropzone{border:2px dashed #3987f4;border-radius:12px;background:#f5f9ff;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;cursor:pointer;color:#1555ad;font-weight:700}.dropzone input{display:none}.dropzone .big{font-size:34px;display:block;margin-bottom:7px}.sub{font-size:12px;color:var(--muted);font-weight:400;margin-top:5px}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(100deg,#0754c9,#087cf7);color:white;box-shadow:0 3px 8px #0754c933}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#e9f2ff;color:#124c9d;border:1px solid #b7d2ff;box-shadow:none}.btn.green{background:linear-gradient(100deg,#087b4c,#11a66a)}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.btnrow .btn{flex:1}.btnrow + .btnrow{margin-top:9px}.btnrow + .btnrow .btn{min-width:0}
+.status{font-size:13px;font-weight:700;color:#355477;min-height:18px;margin-top:9px}.status.ok{color:#087b4c}.status.err{color:#c62828}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#4b6282}.field input,.field textarea,.copy-input{width:100%;border:1px solid #c5d7ef;border-radius:8px;padding:10px 11px;font-size:14px;color:#142c50;background:#fff;outline:none}.field input:focus,.field textarea:focus,.copy-input:focus{border-color:#2879e8;box-shadow:0 0 0 3px #2879e81a}.field textarea{min-height:58px;resize:vertical}
+.preview-area{background:#dce8f6;padding:15px;display:flex;justify-content:center;overflow:auto}.receipt{background:white;color:#000;width:80mm;max-width:100%;padding:3mm 3.5mm;text-align:center;line-height:1.15;box-shadow:0 3px 14px #0002;overflow-wrap:anywhere}.receipt.w58{width:58mm}.receipt.w80{width:80mm}.receipt.w110{width:110mm}.receipt .topid{display:flex;align-items:center;gap:5px;font-weight:900;font-size:20px;margin-bottom:7px}.receipt .topid span:first-child,.receipt .topid span:last-child{height:2px;background:#000;flex:1}.dates{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;border-bottom:1px solid #222;padding-bottom:6px;margin-bottom:6px}.dates .v{height:30px;background:#222}.date-label{font-size:11px;font-weight:800}.date-value{font-size:14px;font-weight:900}.rblock{padding:6px 2px;border-bottom:1px dashed #333;text-align:left}.rlabel{font-size:10px;font-weight:800;text-transform:uppercase;color:#222;margin-bottom:2px}.rvalue{font-size:14px;font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere}.rvalue.small{font-size:12px}.rstatus{display:inline-block;border:1.5px solid #111;border-radius:20px;padding:5px 12px;margin-top:8px;font-size:13px;font-weight:900;color:#000;background:#fff}
+.copybox{padding:14px}.copybox h3{margin:0 0 9px;font-size:17px;color:#124b9a}.copyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}.copy-input{min-height:46px}.bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.footer{text-align:center;margin:16px auto 20px;color:#174a9a;font-weight:700;font-style:italic}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.sidebar{display:none}.layout{grid-template-columns:1fr}.preview-area{max-height:none}}
+@media(max-width:560px){.topbar{padding:14px}.brand h1{font-size:20px}.brand p{font-size:12px}.layout{padding:0 9px;margin:9px auto}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.copyrow{grid-template-columns:1fr}.bottom-actions{grid-template-columns:1fr}.receipt{max-width:100%}}
 
-  /* PECHATDA CHEK O'RTADAN UZILMASLIGI UCHUN */
-  @media print {
-    @page {
-      size: 80mm auto;
-      margin: 0;
-    }
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #fff !important;
-      width: 80mm !important;
-      height: auto !important;
-      overflow: visible !important;
-      display: block !important;
-    }
-    .no-print { display: none !important; }
-    #receipt {
-      position: static !important;
-      width: 100% !important;
-      max-width: none !important;
-      height: auto !important;
-      margin: 0 !important;
-      padding: 2mm !important;
-      box-shadow: none !important;
-      border: 0 !important;
-      break-inside: avoid !important;
-      page-break-inside: avoid !important;
-      overflow: visible !important;
-    }
-    #receipt * {
-      break-inside: avoid !important;
-      page-break-inside: avoid !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
+@media print{
+  @page{
+    size:80mm auto;
+    margin:0;
   }
+  html,body{
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+    width:100%!important;
+    height:auto!important;
+    overflow:visible!important;
+  }
+  body *{visibility:hidden!important}
+  #receipt,#receipt *{
+    visibility:visible!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
+  #receipt{
+    position:absolute!important;
+    left:0!important;
+    top:0!important;
+    display:block!important;
+    width:80mm!important;
+    max-width:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:2mm!important;
+    box-shadow:none!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow:visible!important;
+  }
+  #receipt.w58{width:58mm!important}
+  #receipt.w80{width:80mm!important}
+  #receipt.w110{width:110mm!important}
+  #receipt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-
-<div class="controls no-print">
-  <select id="paperSize">
-    <option value="58">58 mm</option>
-    <option value="80" selected>80 mm</option>
-    <option value="110">110 mm</option>
-  </select>
-  <button class="btn-print" onclick="window.print()">▣ &nbsp; Pechat</button>
+<header class="topbar no-print"><div class="brand-icon">🖨️</div><div class="brand"><h1>Beruniy Kolya Servis</h1><p>Maishiy texnika ta’mirlash &amp; sklad</p></div></header>
+<div class="layout">
+<aside class="sidebar no-print"><div class="nav active">⌂ &nbsp; Asosiy</div><div class="nav">▥ &nbsp; Ma’lumot</div><div class="nav">▤ &nbsp; Tarix</div><div class="nav">⚙ &nbsp; Sozlamalar</div><div class="nav">ⓘ &nbsp; Yordam</div></aside>
+<main class="content"><div class="workspace">
+<section class="stack">
+<div class="card no-print"><h2 class="card-title">▧ &nbsp; Rasmni tashlang va o‘qiting</h2><div class="card-body">
+<label class="dropzone" id="dropzone"><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp"><span><span class="big">▧ ⬆</span>Rasmni tanlang yoki shu yerga tashlang<div class="sub">JPG, PNG yoki WEBP</div></span></label>
+<div class="btnrow"><button class="btn" id="readBtn" type="button">⌗ &nbsp; Rasmni o‘qish</button></div><div class="btnrow"><button class="btn secondary" id="clearBtn" type="button">⌫ &nbsp; Ma’lumotlarni tozalash</button><button class="btn green" id="printBtn" type="button">▣ &nbsp; Pechat</button></div><div class="status" id="statusText">Buyurtma rasmini yuklang, keyin «Rasmni o‘qish» tugmasini bosing.</div>
+</div></div>
+<div class="card no-print"><h2 class="card-title">▤ &nbsp; O‘qilgan ma’lumotlar</h2><div class="card-body"><div class="fields">
+<div class="field"><label>Buyurtma ID</label><input id="f_id" value="27071"></div><div class="field"><label>Holat</label><input id="f_status" value="СОЗДАНО"></div>
+<div class="field"><label>Sana</label><input id="f_start" value="14.12.2026"></div><div class="field"><label>Tugash sanasi</label><input id="f_end" value="17.12.2026"></div>
+<div class="field"><label>Xizmat</label><input id="f_service" value="G1"></div><div class="field"><label>Yetkazib berish</label><input id="f_delivery" value="Yo‘q"></div>
+<div class="field full"><label>Mijoz ismi</label><input id="f_client" value="IZZAT"></div>
+<div class="field full"><label>Telefon raqamlari</label><textarea id="f_phone">+977880140
++998887874992</textarea></div>
+<div class="field full"><label>Manzil</label><textarea id="f_address">QORAQALPOGISTON RESPUBLIKASI BERLIN TUMANI MEVAZOR OFI ZAKOVAT KOCHASI 42 UY</textarea></div>
+<div class="field full"><label>Mahsulot nomi / modeli</label><input id="f_product" value="ZIFFLER FAC-M12LW"></div>
+<div class="field full"><label>Mahsulot turi</label><input id="f_ptype" value="Konditsioner"></div>
+<div class="field full"><label>Seriya raqami</label><input id="f_serial" value=""></div>
+<div class="field full"><label>Buzilganligi / muammo</label><textarea id="f_issue">KANSANER ISITMAYAPDI</textarea></div>
+<div class="field full"><label>Xizmat turi</label><textarea id="f_stype">Konditsioner 24 - Remont - Zamena displey</textarea></div>
+</div><div class="sub">Maydonlarni qo‘lda ham tahrirlashingiz mumkin. Chek avtomatik yangilanadi.</div></div></div>
+</section>
+<section class="stack rightcol">
+<div class="card"><h2 class="card-title no-print">◉ &nbsp; Chek oldindan ko‘rish</h2><div class="preview-area"><div class="receipt w80" id="receipt">
+<div class="topid"><span></span><b id="r_id">№ 27071</b><span></span></div>
+<div class="dates"><div><div class="date-label">SANA</div><div class="date-value" id="r_start">14.12.2026</div></div><div class="v"></div><div><div class="date-label">TUGASH</div><div class="date-value" id="r_end">17.12.2026</div></div></div>
+<div class="rblock"><div class="rlabel">Mijoz</div><div class="rvalue" id="r_client">IZZAT</div></div>
+<div class="rblock"><div class="rlabel">Telefon</div><div class="rvalue" id="r_phone">+977880140
++998887874992</div></div>
+<div class="rblock"><div class="rlabel">Manzil</div><div class="rvalue" id="r_address">QORAQALPOGISTON RESPUBLIKASI BERLIN TUMANI MEVAZOR OFI ZAKOVAT KOCHASI 42 UY</div></div>
+<div class="rblock"><div class="rlabel">Mahsulot</div><div class="rvalue" id="r_product">ZIFFLER FAC-M12LW</div><div class="rvalue small" id="r_ptype">Konditsioner</div><div class="rvalue small" id="r_serial_wrap" hidden>Seriya raqami: <span id="r_serial"></span></div></div>
+<div class="rblock"><div class="rlabel">Buzilganligi</div><div class="rvalue" id="r_issue">KANSANER ISITMAYAPDI</div></div>
+<div class="rblock"><div class="rlabel">Xizmat turi</div><div class="rvalue small" id="r_stype">Konditsioner 24 - Remont - Zamena displey</div><div class="rvalue small">Yetkazish: <span id="r_delivery">Yo‘q</span></div></div>
+<div class="rstatus">Holat: <span id="r_status">СОЗДАНО</span></div>
+</div></div>
+<div class="card-body no-print"><label class="field"><span style="font-size:12px;font-weight:700;color:#4b6282">Chek eni</span><select id="paperSize" class="copy-input"><option value="58">58 mm</option><option value="80" selected>80 mm</option><option value="110">110 mm</option></select></label></div>
 </div>
-
-<div class="receipt w80" id="receipt" contenteditable="true" spellcheck="false">
-  <div class="topid"><span></span><b>№ 27071</b><span></span></div>
-  <div class="dates">
-    <div><div class="date-label">SANA</div><div class="date-value">14.12.2026</div></div>
-    <div class="v"></div>
-    <div><div class="date-label">TUGASH</div><div class="date-value">17.12.2026</div></div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Mijoz</div>
-    <div class="rvalue">IZZAT</div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Telefon</div>
-    <div class="rvalue">+977880140
-+998887874992</div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Manzil</div>
-    <div class="rvalue">QORAQALPOGISTON RESPUBLIKASI BERLIN TUMANI MEVAZOR OFI ZAKOVAT KOCHASI 42 UY</div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Mahsulot</div>
-    <div class="rvalue">ZIFFLER FAC-M12LW</div>
-    <div class="rvalue small">Konditsioner</div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Buzilganligi</div>
-    <div class="rvalue">KANSANER ISITMAYAPDI</div>
-  </div>
-  <div class="rblock">
-    <div class="rlabel">Xizmat turi</div>
-    <div class="rvalue small">Konditsioner 24 - Remont - Zamena displey</div>
-    <div class="rvalue small">Yetkazish: Yo‘q</div>
-  </div>
-  <div class="rstatus">Holat: СОЗДАНО</div>
-</div>
-
+<div class="card no-print"><div class="copybox"><h3>▤ &nbsp; Nusxa yozish</h3><div class="copyrow"><textarea class="copy-input" id="copyText" rows="2" placeholder="Matnni kiriting yoki nusxalab joylang..."></textarea><button class="btn" id="copyBtn" type="button">▣ &nbsp; Nusxa olish</button></div><div class="sub">Nusxa olingan matnni Telegram chatiga kirib joylashing.</div></div></div>
+</section></div><div class="footer no-print">— &nbsp; Sizning ishonchli xizmat markazingiz! &nbsp; —</div></main></div>
 <script>
-  document.getElementById('paperSize').addEventListener('change', function () {
-    document.getElementById('receipt').className = 'receipt w' + this.value;
-  });
+const ids=['f_id','f_status','f_start','f_end','f_service','f_delivery','f_client','f_phone','f_address','f_product','f_ptype','f_serial','f_issue','f_stype'];
+const $=id=>document.getElementById(id);
+function value(id){return $(id).value.trim()}
+function setText(id,v){$(id).textContent=v||''}
+function renderReceipt(){
+ setText('r_id','№ '+value('f_id'));setText('r_status',value('f_status'));setText('r_start',value('f_start'));setText('r_end',value('f_end'));
+ setText('r_client',value('f_client'));setText('r_phone',value('f_phone'));setText('r_address',value('f_address'));setText('r_product',value('f_product'));setText('r_ptype',value('f_ptype'));setText('r_issue',value('f_issue'));setText('r_stype',value('f_stype'));setText('r_delivery',value('f_delivery'));
+ const serial=value('f_serial');$('r_serial_wrap').hidden=!serial;setText('r_serial',serial);
+}
+ids.forEach(id=>$(id).addEventListener('input',renderReceipt));
+$('paperSize').addEventListener('change',()=>{$('receipt').className='receipt w'+$('paperSize').value;});
+function setStatus(msg,kind=''){const el=$('statusText');el.textContent=msg;el.className='status '+kind;}
+let selectedFile=null;
+$('imageInput').addEventListener('change',e=>{selectedFile=e.target.files[0]||null;if(selectedFile)setStatus('Rasm tanlandi: '+selectedFile.name+'. Endi «Rasmni o‘qish»ni bosing.','ok');});
+$('dropzone').addEventListener('dragover',e=>{e.preventDefault();$('dropzone').style.background='#e3efff';});
+$('dropzone').addEventListener('dragleave',()=>{$('dropzone').style.background='';});
+$('dropzone').addEventListener('drop',e=>{e.preventDefault();$('dropzone').style.background='';const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){selectedFile=f;$('imageInput').files=e.dataTransfer.files;setStatus('Rasm tanlandi: '+f.name+'. Endi «Rasmni o‘qish»ni bosing.','ok');}else setStatus('Iltimos, JPG, PNG yoki WEBP rasm tanlang.','err');});
+function norm(s){return s.replace(/\u00a0/g,' ').replace(/[：]/g,':').trim();}
+function blockAfter(lines,labelRegex,stopRegex,max=8){const i=lines.findIndex(x=>labelRegex.test(x));if(i<0)return '';const out=[];let started=false;for(let j=i+1;j<lines.length&&out.length<max;j++){const line=norm(lines[j]);if(!line)continue;if(stopRegex.test(line)&&started)break;if(stopRegex.test(line)&&!started)continue;out.push(line);started=true;}return out.join('\n').trim();}
+function parseOCRText(raw){
+ const lines=raw.split(/\r?\n/).map(norm).filter(Boolean);const joined=lines.join('\n');
+ const assign=(id,v)=>{if(v&&v.trim())$(id).value=v.trim();};
+ let m=joined.match(/(?:#|№\s*)\s*(\d{3,8})/i);if(m)assign('f_id',m[1]);
+ const dates=[...joined.matchAll(/\b\d{2}[./-]\d{2}[./-]\d{4}\b/g)].map(x=>x[0].replace(/[/-]/g,'.'));if(dates[0])assign('f_start',dates[0]);if(dates[1])assign('f_end',dates[1]);
+ const phones=[...new Set((joined.match(/\+?\d[\d\s()\-]{7,}\d/g)||[]).map(x=>x.replace(/[\s()\-]/g,'')).filter(x=>{const n=x.replace(/\D/g,'').length;return n>=9&&n<=15;}))].slice(0,3);if(phones.length)assign('f_phone',phones.join('\n'));
+ const getOne=(regex)=>{const i=lines.findIndex(x=>regex.test(x));if(i<0)return '';const same=lines[i].replace(regex,'').replace(/^[:\s-]+/,'').trim();return same||lines[i+1]||'';};
+ let v=getOne(/^(?:mijoz|klient|ф\.и\.о\.?|имя клиента)\s*:?/i);if(v&&!/^\+?\d/.test(v))assign('f_client',v);
+ v=getOne(/^(?:xizmat|услуга)\s*:?/i);if(v)assign('f_service',v);
+ v=getOne(/^(?:holat|статус)\s*:?/i);if(v)assign('f_status',v);
+ const stop=/^(?:mahsulot|товар|muammo|batafsil|проблема|xizmat turi|услуга|manzil|адрес|yetkazib berish|доставка|seriya|серийный|holat|статус|mijoz|klient|телефон|tel\b)/i;
+ v=blockAfter(lines,/^(?:manzil|адрес)\s*:?/i,stop,10);if(v)assign('f_address',v);
+ v=blockAfter(lines,/^(?:batafsil|muammo|проблема)\s*:?/i,stop,6);if(v)assign('f_issue',v);
+ v=blockAfter(lines,/^(?:xizmat turi|вид услуги)\s*:?/i,stop,4);if(v)assign('f_stype',v);
+ v=blockAfter(lines,/^(?:mahsulot|товар)\s*:?/i,stop,4);if(v){const first=v.split('\n');assign('f_product',first[0]);if(first[1]&&/кондиц|kir mash|стирал|холодил|телевиз|konditsioner/i.test(first[1]))assign('f_ptype',first[1]);}
+ v=getOne(/^(?:seriya raqami|серийный номер)\s*:?/i);if(v)assign('f_serial',v);
+ v=getOne(/^(?:yetkazib berish|доставка)\s*:?/i);if(v)assign('f_delivery',v);
+ renderReceipt();
+}
+$('readBtn').addEventListener('click',async()=>{
+ if(!selectedFile){setStatus('Avval buyurtma rasmini tanlang.','err');return;}
+ if(typeof Tesseract==='undefined'){setStatus('OCR kutubxonasi yuklanmadi. Internetni tekshirib, sahifani yangilang.','err');return;}
+ $('readBtn').disabled=true;setStatus('Rasm o‘qishga tayyorlanmoqda...');
+ try{const result=await Tesseract.recognize(selectedFile,'rus+eng',{logger:m=>{if(m.status==='recognizing text')setStatus('Rasm o‘qilmoqda: '+Math.round(m.progress*100)+'%');else if(m.status)setStatus('Jarayon: '+m.status);}});const text=result.data.text||'';if(!text.trim())throw new Error('Rasmdan matn topilmadi. Rasm tiniqroq bo‘lishi kerak.');parseOCRText(text);setStatus('O‘qish tugadi. Ma’lumotlarni tekshirib chiqing.','ok');}
+ catch(e){setStatus('O‘qishda xatolik: '+(e.message||e),'err');}
+ finally{$('readBtn').disabled=false;}
+});
+$('copyBtn').addEventListener('click',async()=>{const text=$('copyText').value;if(!text.trim()){ $('copyText').focus();setStatus('Nusxa olish uchun avval «Nusxa yozish» joyiga matn kiriting.','err');return;}try{await navigator.clipboard.writeText(text);setStatus('Matn nusxalandi. Telegramga o‘tib joylashing.','ok');}catch(e){$('copyText').focus();$('copyText').select();const ok=document.execCommand('copy');setStatus(ok?'Matn nusxalandi. Telegramga o‘tib joylashing.':'Matnni belgilang va Ctrl+C bosing.','ok');}});
+$('printBtn').addEventListener('click',()=>{renderReceipt();window.print();});
+$('clearBtn').addEventListener('click',()=>{ids.forEach(id=>$(id).value='');$('copyText').value='';$('imageInput').value='';selectedFile=null;renderReceipt();setStatus('Maydonlar tozalandi. Yangi rasm yuklashing.');});
+renderReceipt();
 </script>
-
 </body>
 </html>
